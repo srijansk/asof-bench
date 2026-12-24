@@ -18,9 +18,9 @@ Every item of the arm in the scope counts, answered or not, and an item with no 
 
 | System | Arm | Family | Stratum | Corpus | Items | Runs | Accuracy | Majority-class rate | Majority accuracy | Wilson 95% | pass@3 | all-3 | Tokens in | Tokens out | Tool use |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| always-draft (outside entry) | H- | F1 | change | eth | 50 | 3 | 0.520 | 0.520 | 0.520 | [0.385, 0.652] | 0.520 | 0.520 | 0 | 0 | 0.000 |
+| always-draft (outside entry) | H- | F1 | change | eth | 50 | 3 | 0.580 | 0.580 | 0.580 | [0.442, 0.706] | 0.580 | 0.580 | 0 | 0 | 0.000 |
 | always-draft (outside entry) | H- | F1 | change | pep | 50 | 3 | 0.660 | 0.660 | 0.660 | [0.522, 0.776] | 0.660 | 0.660 | 0 | 0 | 0.000 |
-| latest-message (outside entry) | H- | F1 | change | eth | 50 | 3 | 0.800 | 0.520 | 0.800 | [0.670, 0.888] | 0.800 | 0.800 | 0 | 0 | 0.000 |
+| latest-message (outside entry) | H- | F1 | change | eth | 50 | 3 | 0.780 | 0.580 | 0.780 | [0.648, 0.872] | 0.780 | 0.780 | 0 | 0 | 0.000 |
 | latest-message (outside entry) | H- | F1 | change | pep | 50 | 3 | 0.760 | 0.660 | 0.760 | [0.626, 0.857] | 0.760 | 0.760 | 0 | 0 | 0.000 |
 
 ## Headline comparison (answering model none (a rule) with no model: a fixed rule; construction model none; embedding model none)
@@ -33,7 +33,7 @@ Beside the headline, the same comparisons on two subsets of its items, each Holm
 
 The items without a header-only H- episode after their date (a commit that changed only withheld header lines, whose H- diff is empty): 20 PEP items and 9 Ethereum items.
 
-The items whose gold status no commit message kept in the H- stream names by their date: 40 PEP items and 26 Ethereum items.
+The items whose gold status no commit message kept in the H- stream names by their date: 40 PEP items and 28 Ethereum items.
 
 ## Secondary scores (answering model none (a rule) with no model: a fixed rule; construction model none; embedding model none)
 
@@ -43,7 +43,7 @@ Outcome-class accuracy is for statuses (adopted, declined, superseded, open); pr
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | always-draft (outside entry) | H- | F1 | change | eth | 0.960 | - | - | - | - | - | 0.000 | 0.000 |
 | always-draft (outside entry) | H- | F1 | change | pep | 0.680 | - | - | - | - | - | 0.000 | 0.000 |
-| latest-message (outside entry) | H- | F1 | change | eth | 0.980 | - | - | - | - | - | 0.000 | 0.000 |
+| latest-message (outside entry) | H- | F1 | change | eth | 0.940 | - | - | - | - | - | 0.000 | 0.000 |
 | latest-message (outside entry) | H- | F1 | change | pep | 0.800 | - | - | - | - | - | 0.000 | 0.000 |
 
 ## Coverage (answering model none (a rule) with no model: a fixed rule; construction model none; embedding model none)
@@ -77,19 +77,19 @@ Every answer row records tokens_in, tokens_out, wall_s and tool_calls (section 1
 
 ## H- items whose gold status a message names (answering model none (a rule) with no model: a fixed rule; construction model none; embedding model none)
 
-For each H- F1 item, whether a commit message kept in the H- stream at or before the end of the item's date names its proposal together with its gold status (section 12), read from h-minus.jsonl.message_cues.json: 34 of the 100 H- F1 items. H- results can be read against what the messages alone reveal; results.json lists each item.
+For each H- F1 item, whether a commit message kept in the H- stream at or before the end of the item's date names its proposal together with its gold status (section 12), read from h-minus.jsonl.message_cues.json: 32 of the 100 H- F1 items. H- results can be read against what the messages alone reveal; results.json lists each item.
 
 | Stratum | Corpus | Items | Named by a message |
 |---|---|---|---|
-| change | eth | 50 | 24 |
+| change | eth | 50 | 22 |
 | change | pep | 50 | 10 |
 
 Each system's H- F1 accuracy, averaged over runs 1, 2 and 3, on the items a message names and on the other items (an unanswered item is wrong):
 
 | System | Named items | Accuracy | Other items | Accuracy |
 |---|---|---|---|---|
-| always-draft (outside entry) | 34 | 0.118 | 66 | 0.833 |
-| latest-message (outside entry) | 34 | 0.794 | 66 | 0.773 |
+| always-draft (outside entry) | 32 | 0.125 | 68 | 0.853 |
+| latest-message (outside entry) | 32 | 0.781 | 68 | 0.765 |
 
 ## H- F1 by a header-only episode after the date (answering model none (a rule) with no model: a fixed rule; construction model none; embedding model none)
 
@@ -97,9 +97,9 @@ Each system's H- F1 accuracy, averaged over runs 1, 2 and 3, on the items whose 
 
 | System | Stratum | Corpus | Header-only episode after the date: items | Accuracy | None: items | Accuracy |
 |---|---|---|---|---|---|---|
-| always-draft (outside entry) | change | eth | 41 | 0.488 | 9 | 0.667 |
+| always-draft (outside entry) | change | eth | 41 | 0.561 | 9 | 0.667 |
 | always-draft (outside entry) | change | pep | 30 | 0.633 | 20 | 0.700 |
-| latest-message (outside entry) | change | eth | 41 | 0.805 | 9 | 0.778 |
+| latest-message (outside entry) | change | eth | 41 | 0.756 | 9 | 0.889 |
 | latest-message (outside entry) | change | pep | 30 | 0.767 | 20 | 0.750 |
 
 ## Closed-book check (answering model none (a rule) with no model: a fixed rule; construction model none; embedding model none)

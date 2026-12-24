@@ -8,40 +8,60 @@
     },
     "pools": {
       "F1/change/eth": {
-        "asked_by_a_v0.1_question": 93,
+        "after_the_last_taken": 65,
         "eligible": 477,
-        "left": 84,
+        "passed_over_asked_by_a_v0.1_question": 75,
+        "passed_over_by_v0.1_family": {
+          "CF": 6,
+          "F1-current": 9,
+          "F1-recent": 30,
+          "F3": 26,
+          "F4": 24
+        },
+        "passed_over_in_an_f4_closure": 37,
         "taken": 150,
         "v0.1": 150
       },
       "F1/change/pep": {
-        "asked_by_a_v0.1_question": 127,
+        "after_the_last_taken": 276,
         "eligible": 635,
-        "left": 208,
+        "passed_over_asked_by_a_v0.1_question": 59,
+        "passed_over_by_v0.1_family": {
+          "CF": 6,
+          "F1-current": 15,
+          "F1-recent": 15,
+          "F2": 27
+        },
+        "passed_over_in_an_f4_closure": 0,
         "taken": 150,
         "v0.1": 150
       }
     },
-    "rule": "For each corpus, the F1-change candidates in v0.1's registered hash order, after the 150 that v0.1 takes, leaving out every candidate whose proposal a v0.1 question asks about, until 150 are taken; each item is built as the generator builds a v0.1 F1-change item, with the registered day choice, and its id is the generator's with 'dev-' in front.",
+    "rule": "For each corpus, the F1-change candidates in v0.1's registered hash order, after the 150 that v0.1 takes, passing over every candidate whose proposal a v0.1 question asks about (an item's proposal field) or is in the closure of a v0.1 F4 item (its gold's meta.closure), until 150 are taken; each item is built as the generator builds a v0.1 F1-change item, with the registered day choice, and its id is the generator's with 'dev-' in front.",
     "script": "examples/dev_split.py"
   },
   "files": {
     "first-50.json": {
-      "bytes": 3688,
+      "bytes": 3687,
       "items": 100,
-      "sha256": "d869d40843e95a8da55415756105e96f5c796e365bcf47b05e41a4594b6f5b18"
+      "sha256": "04606506ad4e589a1e9765aa88585920be9ed97fa6f6fe673f9eff7e8890020d"
     },
     "gold.jsonl": {
-      "bytes": 198833,
+      "bytes": 198769,
       "lines": 300,
       "records": 300,
-      "sha256": "f71a9fd081c4196805b27ab266c3ddc0cea222016cfa9a00c18fc2274edc6fbf"
+      "sha256": "8842f76b967b300b10400edb0021bf59fd4b2fdf1d910ad2ece9daa1d23553ed"
+    },
+    "graphiti-reduced.json": {
+      "bytes": 5282,
+      "items": 145,
+      "sha256": "b1bd3dfe1fc936e2b21219c1a1a36d4840455eb637097b502c67cd39165c87d2"
     },
     "questions.jsonl": {
-      "bytes": 209707,
+      "bytes": 209550,
       "lines": 300,
       "records": 300,
-      "sha256": "4ff83dfa118bcc8a23d02502c8683d2deca36d803859c8ee5a84111e56b71938"
+      "sha256": "fb45560c43d66b4f11bd7887ad697c4151ea9bb2b49c2533226f24b9e65febee"
     }
   },
   "generator": {
@@ -65,22 +85,6 @@
   "snapshot": "2026-10-27",
   "split": "dev-v0.1",
   "streams": {
-    "CF": {
-      "chars": 97964438,
-      "episodes": 26486,
-      "sha256": "a2d1608525933d6d56e4fa14c7598651e08c5852db9a249ef3470d7fa1c2c94e",
-      "sidecars": {
-        "cf_messages.json": {
-          "bytes": 504,
-          "sha256": "54fff4aacb5a0b4f2e7bcd7be8ba2925ce3c5adc64ec5d1fc560455c1eab9f67"
-        },
-        "stats.json": {
-          "bytes": 134,
-          "sha256": "1bfe071ffd59164dac90d849b726897c7800d52adbcc370a81d939c777dcdcb9"
-        }
-      },
-      "tokens_est": 24491109
-    },
     "H+": {
       "chars": 97964116,
       "episodes": 26486,

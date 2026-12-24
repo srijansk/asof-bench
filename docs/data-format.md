@@ -134,6 +134,8 @@ REPORT.md is the build report: the pins, the items by family, stratum and corpus
 | `graphiti_budget_basis` | the price basis the budget was set at |
 | `canary` | the canary string |
 
+[data/dev-v0.1](../data/dev-v0.1/README.md#what-it-holds), the development split, is outside the registration and has a manifest of its own: `registered` is false, `draw` holds the rule and the counts of its draw, `files` lists its two data files and its two id lists (first-50.json and graphiti-reduced.json, each an object with `ids` that `--items` accepts), and `streams` holds the registered H+ and H− entries.
+
 ## Streams
 
 `asofbench stream` writes an arm's stream from the clones; the stream is never committed, since it holds the proposals' text ([section 8](../PREREGISTRATION.md#8-arms-and-the-dated-revision-stream)). It is a JSONL file of episodes in recorded-time order, one per proposal per first-parent commit:

@@ -12,8 +12,10 @@ proposal's text, and neither reads gold.
 
 It writes ``answers.jsonl``, with each rule's one answer repeated as runs 1, 2 and 3, since the
 scorer averages three runs, and ``entries.json``, which declares both as outside entries in H-
-F1 alone. It refuses the registered build: the registration forbids a configuration to answer a
-v0.1 item before the commit that fixes it, and these rules are no entrant.
+F1 alone. A rule reads an item's ``proposal`` and ``as_of`` fields and the cues file, not the
+question's words or the stream. It refuses a build that holds a registered file of data/v0.1 or
+an item with a v0.1 item's id: the registration forbids a configuration to answer a v0.1 item
+before the commit that fixes it, and these rules are no entrant.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from pathlib import Path
 
 from asofbench.scoring import REGISTERED_DATA
 
+REGISTERED_QUESTIONS = Path(__file__).resolve().parent.parent / "data" / "v0.1" / "questions.jsonl"
 DEFAULT = "Draft"
 SYSTEMS = ("always-draft", "latest-message")
 RUNS = (1, 2, 3)
@@ -65,13 +68,24 @@ def answers(questions: list[dict], cues: dict[str, list]) -> list[dict]:
     return rows
 
 
-def refusal(data: Path) -> str | None:
-    """Why ``data`` is not answered: it holds a registered file."""
+def refusal(data: Path, registered: Path = REGISTERED_QUESTIONS) -> str | None:
+    """Why ``data`` is not answered: it holds a registered file, or an item with the id of a
+    v0.1 item (the ids of ``registered``, data/v0.1's questions), however its bytes differ."""
     for name, digest in REGISTERED_DATA.items():
         path = data / name
         if path.is_file() and sha256(path.read_bytes()).hexdigest() == digest:
             return (f"{path} is a registered file of data/v0.1: no rule answers a v0.1 item "
                     "(section 11); give the development split or a toy build")
+    questions = data / "questions.jsonl"
+    if not questions.is_file():
+        return None
+    if not registered.is_file():
+        return f"{registered} is not there, so the items cannot be checked against v0.1's"
+    shared = {q["id"] for q in read_jsonl(registered)} & {q["id"] for q in read_jsonl(questions)}
+    if shared:
+        return (f"{questions} holds {len(shared)} of v0.1's items, {min(shared)} among them: no "
+                "rule answers a v0.1 item (section 11); give the development split or a toy "
+                "build")
     return None
 
 

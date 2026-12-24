@@ -15,3 +15,11 @@ uv run asofbench score --data ../asofbench-toy/toy-data --answers ../asofbench-t
 ```
 
 Replace the constant answers with your system's to check your answer rows, your entries file and the scorer's report before any real run. The registration forbids a configuration to answer a v0.1 item before the commit that fixes it ([section 11](../PREREGISTRATION.md#11-systems-model-and-runs)): develop here, never on data/v0.1. None of the toy items is a v0.1 item, and a toy run's results say nothing about v0.1. [docs/entering-a-system.md](../docs/entering-a-system.md) has the rules a real entry follows, and [docs/data-format.md](../docs/data-format.md) the format of every file.
+
+[headline_breakdown.py](headline_breakdown.py) counts, on the answer key alone, what would answer each of the 300 headline items: the default answer Draft, a commit message that H- keeps, or neither. It runs no system and reads data/v0.1 and the message-cues file that `asofbench stream --arm H-` writes beside the stream:
+
+```bash
+uv run python examples/headline_breakdown.py --data data/v0.1 --message-cues streams/h-minus.jsonl.message_cues.json
+```
+
+It prints the table of the README's [How much of the headline is easy](../README.md#how-much-of-the-headline-is-easy), and the same counts on the headline's first reading.

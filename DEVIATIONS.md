@@ -16,6 +16,11 @@ No registered file has changed since the tag: PREREGISTRATION.md, labelling/GUID
 - What a reader of the results should know. Closed book, long context, grep at D and the oracle answer development items before BM25, dense, hybrid, HippoRAG 2, Graphiti's answering path and the author's own `ppr` are written. From then on those six are written with the baselines' behaviour on questions like the headline's known. The questions are about other proposals, but they are drawn from the same pool by the same rule, and every stream system ingests the development proposals as part of its stream. How the run is read was fixed in data/dev-v0.1/README.md, in the commit that added the split, before any system answered a development item.
 - Which results it affects. None of v0.1's as registered: it moves no item, changes no rule and changes no configuration.
 
+### 2026-12-23: two rules that use no model answered the development split
+
+- What ran. `examples/rule_baselines.py` answered the 300 development items in H- with two rules, Draft always and the one status that the latest kept commit message names, else Draft; [results/dev-baselines](results/dev-baselines/README.md) has the scores (178 and 224 of 300). The script refuses data/v0.1, and neither rule is an entrant.
+- What a reader of the results should know. These scores were known before any model answered a development item and before the six remaining adapters were written.
+
 ## Since `prereg-v0.1.1`
 
 No change in this list moves an item. data/v0.1 is the same build: each of its files but MANIFEST.json is byte-identical to the one `prereg-v0.1.1` holds, so no question, gold value, pilot item, timeline, edge or mention pair has moved, and its manifest differs from that tag's only in the two fields that name the code that built it, the source digest `generator.source_sha256`, which hashes every module and so moved with the two that changed (the scorer, and a docstring of manifest.py), and `generator.source_commit`. The three streams and the files beside them keep their registered SHA-256s.

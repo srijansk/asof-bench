@@ -68,4 +68,4 @@ Written on 2026-12-23, in the commit that adds this split, before any system had
 - **What it cannot show.** It is an indication, not a gate. The gates decide only in the registered pilot run: all six pilot systems, on pilot.json's items, on data/v0.1. Four baselines on other proposals decide nothing.
 - **What it discloses.** After this run, how the baselines behave on questions like the headline's is known while six adapters are still unwritten, the author's own `ppr` among them. [DEVIATIONS.md](../../DEVIATIONS.md#after-the-prereg-v012-tag) records that.
 
-The run's results, once it has been made, go in results/dev-baselines.
+The run's results, once it has been made, go in [results/dev-baselines](../../results/dev-baselines/README.md), which already holds two rules that use no model.

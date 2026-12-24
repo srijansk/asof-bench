@@ -30,3 +30,5 @@ It prints the table of the README's [What a default answer and the kept messages
 ```bash
 uv run python examples/dev_split.py --clones ../asofbench-clones --registered data/v0.1 --out ../asofbench-dev-rebuild
 ```
+
+[rule_baselines.py](rule_baselines.py) answers the development split's H- items with two rules that use no model: Draft always, and the one status that the latest kept commit message names by the item's date, else Draft. It refuses data/v0.1. [results/dev-baselines](../results/dev-baselines/README.md) has their scores and the commands.

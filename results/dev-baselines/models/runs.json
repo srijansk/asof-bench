@@ -1,0 +1,125 @@
+{
+  "items": "the 100 items of data/dev-v0.1/first-50.json, in both arms, three runs each",
+  "model": "claude-haiku-5-5",
+  "note": "What each system's run directory recorded: the requests file's SHA-256, each invocation of the answering command with the image ids it ran, and the calls and tokens that the usage logs hold. One entry per system; grep at D's is over its 198 runs, one per arm and date.",
+  "systems": {
+    "closed-book": {
+      "calls": 600,
+      "invocations": [
+        {
+          "command": "answer",
+          "crash": null,
+          "elapsed_s": 155.357,
+          "exit": 0,
+          "images": {
+            "egress": "sha256:0d8f5a454c0392f86f44f9eb8df6a5e76f55394453f242536490a739f4d6a76e",
+            "reader": "sha256:72dfbb5f619ac2c0ae4addd21b2958d48e0f90318b2eae8d8d94179945f49e59"
+          },
+          "resume": false,
+          "started_at": "2026-12-24T17:56:54Z",
+          "stop": null
+        }
+      ],
+      "requests": 600,
+      "requests_sha256": "9af02bd1fc6bbc214b2b339cfa6aafdc207e94f446e7664518e400581addb0cc",
+      "rows": 600,
+      "rows_sha256": "dc45e71624009c98ffc7258012d8a003ee4d1c13ee1b32f4a065851c85778657",
+      "tokens_in": 270084,
+      "tokens_out": 204904
+    },
+    "grep-at-d": {
+      "calls": 2780,
+      "commands_per_answer": {
+        "H+": {
+          "max": 9,
+          "mean": 3.08,
+          "median": 3.0
+        },
+        "H-": {
+          "max": 11,
+          "mean": 4.63,
+          "median": 4.0
+        }
+      },
+      "date_runs": 198,
+      "elapsed_s": 2039.785,
+      "first_started_at": "2026-12-24T18:03:07Z",
+      "images": [
+        {
+          "egress": "sha256:0d8f5a454c0392f86f44f9eb8df6a5e76f55394453f242536490a739f4d6a76e",
+          "grep-at-d": "sha256:bee139bbad508b8654db5a333bd65e7d6d76322d2542bd64e1d2c4cbfb2ef5de",
+          "reader": "sha256:72dfbb5f619ac2c0ae4addd21b2958d48e0f90318b2eae8d8d94179945f49e59",
+          "sandbox": "sha256:ee50c86cd0f0446dd24767ade4c8e7e167160cf7937517166bb5230cd400e558"
+        }
+      ],
+      "invocations": 199,
+      "last_started_at": "2026-12-24T18:49:01Z",
+      "requests": 600,
+      "rows": 600,
+      "rows_sha256": "90fc339d1f376334ed176c63173bbb4dc840908debfb01b0101c8a6cffb31992",
+      "stopped_invocations": [
+        {
+          "crash": null,
+          "date_run": "h-minus-2021-05-16",
+          "elapsed_s": 7.104,
+          "exit": 2,
+          "resume": false,
+          "started_at": "2026-12-24T18:16:33Z",
+          "stop": {
+            "error": "network check"
+          }
+        }
+      ],
+      "tokens_in": 10420698,
+      "tokens_out": 517961
+    },
+    "long-context": {
+      "calls": 600,
+      "invocations": [
+        {
+          "command": "answer",
+          "crash": null,
+          "elapsed_s": 95.714,
+          "exit": 0,
+          "images": {
+            "egress": "sha256:0d8f5a454c0392f86f44f9eb8df6a5e76f55394453f242536490a739f4d6a76e",
+            "reader": "sha256:72dfbb5f619ac2c0ae4addd21b2958d48e0f90318b2eae8d8d94179945f49e59"
+          },
+          "resume": false,
+          "started_at": "2026-12-24T18:01:10Z",
+          "stop": null
+        }
+      ],
+      "requests": 600,
+      "requests_sha256": "a340591dc07e8dec510b8748f49bcbe8372fc4b5b38b85f713f72d999107289a",
+      "rows": 600,
+      "rows_sha256": "27f2618c90150f947c038574f914a4cb459482035dcad06f18ac5db6669396ca",
+      "tokens_in": 15651201,
+      "tokens_out": 73371
+    },
+    "oracle": {
+      "calls": 600,
+      "invocations": [
+        {
+          "command": "answer",
+          "crash": null,
+          "elapsed_s": 79.082,
+          "exit": 0,
+          "images": {
+            "egress": "sha256:0d8f5a454c0392f86f44f9eb8df6a5e76f55394453f242536490a739f4d6a76e",
+            "reader": "sha256:72dfbb5f619ac2c0ae4addd21b2958d48e0f90318b2eae8d8d94179945f49e59"
+          },
+          "resume": false,
+          "started_at": "2026-12-24T17:59:49Z",
+          "stop": null
+        }
+      ],
+      "requests": 600,
+      "requests_sha256": "c87b4c978809ee9296e83c43935f790eea11a1a02fc8d8e1359242dd6499a057",
+      "rows": 600,
+      "rows_sha256": "afc3778ca0efc2a7de4f1d927648c702af8de5715d56b01208807189b7224d9c",
+      "tokens_in": 8544864,
+      "tokens_out": 35765
+    }
+  }
+}

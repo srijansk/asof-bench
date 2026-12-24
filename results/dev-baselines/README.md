@@ -38,23 +38,65 @@ What this shows, and what it does not:
 
 For most items no kept message names a status by the date (191 of 300), so the rule answers Draft; for 92 the latest such message names one status, and for 17 it names several. On the 145 items whose proposal the reduced Graphiti store holds ([graphiti-reduced.json](../../data/dev-v0.1/graphiti-reduced.json)), the two rules are right on 94 (64.8%) and 114 (78.6%).
 
-The scorer's report in `rules/*/results.md` opens "# asof-bench v0.1 results", which is its fixed title. These are results on the development build: the report's Headline comparison section says that the build is not the registered one, and `headline.registered` is false in results.json.
+The scorer's reports, `rules/*/results.md` and `models/first-50/results.md`, open "# asof-bench v0.1 results", which is its fixed title. These are results on the development build: each report's Headline comparison section says that the run is not the registered one, and `headline.registered` is false in results.json.
 
 ## The four model baselines
 
-Closed book, long context, grep at D and the oracle have not run on the split. How their run will be read was fixed before it, in [data/dev-v0.1's README](../../data/dev-v0.1/README.md#the-first-baseline-run-and-how-it-will-be-read), with the two rules' scores on the first 100 items as two of its levels: grep at D at or below `latest-message`'s 77% is read as an agent that does no better than a rule over the log it can read.
+Run on 2026-12-24 (UTC), after [data/dev-v0.1's README](../../data/dev-v0.1/README.md#the-first-baseline-run-and-how-it-will-be-read) had fixed how the run would be read, with the two rules' scores on the first 100 items as two of its levels: grep at D at or below `latest-message`'s 77% is read as an agent that does no better than a rule over the log it can read.
+
+Closed book, long context, grep at D and the oracle answered the first 100 items ([first-50.json](../../data/dev-v0.1/first-50.json)) in both arms, three runs each, with claude-haiku-5-5 at the registered answering settings ([section 11](../../PREREGISTRATION.md#11-systems-model-and-runs)). Each system was sent 600 requests and answered every one, none with an error code. Accuracy is exact match averaged over the three runs, as `asofbench score` gives it in [models/first-50/results.md](models/first-50/results.md). H- withholds the header lines that carry a status or a relation ([section 8](../../PREREGISTRATION.md#8-arms-and-the-dated-revision-stream)), and H+ keeps them:
+
+| System | H-, all 100 | H-, PEPs (50) | H-, Ethereum (50) | H+, all 100 |
+|---|---:|---:|---:|---:|
+| Oracle | 98.7% | 100.0% | 97.3% | 99.0% |
+| Long context | 95.0% | 92.0% | 98.0% | 96.0% |
+| Grep at D | 92.0% | 84.0% | 100.0% | 99.7% |
+| Closed book | 50.3% | 46.0% | 54.7% | 51.3% |
+
+Read as that page fixed it:
+
+- **The oracle is at 98.7%, above 85%, so the rest is read.** Handed the evidence for an answer, the reader reads the answer out of it: neither the items nor the answering path holds a reader back.
+- **Grep at D is at 92.0% and long context at 95.0%, which is the first of the five readings: 85% or more, and long context too.** The first condition of [section 13](../../PREREGISTRATION.md#13-gates)'s saturation gate would be met if the pilot went the same way. The gate also needs Graphiti not to differ significantly from the better of the two, which this run cannot show.
+- **Noise.** Neither score is within 5 points of 85%, the margin the page set. Grep at D's PEP half is: 84.0%, on 50 items.
+- **It is an indication, not a gate.** The gates decide only in the registered pilot run: all six pilot systems, on pilot.json's items, on data/v0.1. Four baselines on other proposals decide nothing, and no system has answered a v0.1 item.
+
+What else the run shows:
+
+- **Withholding the headers costs grep at D 7.7 points and long context 1.0.** What H- withholds is header lines. A proposal's text and the messages on its own commits still say what was decided ("This PEP was accepted by Guido on March 6, 2007", in the text of PEP 3114; "PEPs 528 and 529 accepted!", the message of a commit to PEP 529), and both systems are given them.
+- **There is little room above grep at D.** At 92.0% it leaves 8 points, so on questions built like these a system that keeps context can be shown to fall below the comparator far more readily than to rise above it.
+- **By the three groups** of [data/dev-v0.1's README](../../data/dev-v0.1/README.md#what-it-holds), in H-. The last column is ten items, nine of them PEPs:
+
+| System | Answer is Draft (62) | Not Draft, and a kept message names the answer by the date (28) | Neither (10) |
+|---|---:|---:|---:|
+| Oracle | 100.0% | 95.2% | 100.0% |
+| Long context | 96.8% | 96.4% | 80.0% |
+| Grep at D | 93.0% | 98.8% | 66.7% |
+| Closed book | 69.4% | 14.3% | 33.3% |
+
+- **Every H- item that grep at D gets wrong is a PEP.** It is wrong in all three runs on six: PEPs 227, 230, 302 and 436, whose answer is Draft and which it answers Final, and PEPs 351 and 429, whose answer is Active. It is wrong in one or two runs on four more (PEPs 286, 586, 3112 and 3114). For the first four, the header still read Draft on the item's date and the proposal is Final at S. The answer key is the header as recorded ([section 4](../../PREREGISTRATION.md#4-reading-headers)), so they are scored as the registration scores them; with the header withheld, the agent answers from what else the tree holds.
+- **Long context against grep at D**, as the scorer compares a system with the headline's comparator, on majority results. On the PEPs long context has 5 items that grep at D does not, and grep at D none (exact McNemar p = 0.0625, before any adjustment); on Ethereum grep at D has 1 that long context does not. Neither is a detectable difference on 50 items.
+- **Closed book is below answering Draft to every item**: 50.3% against 62%. What the model recalls of these proposals answers fewer of the questions than the default answer does.
+
+The run itself. [models/runs.json](models/runs.json) holds what each run directory recorded. The adapters ran as `systems/` stands at commit 42298ad, and the adapter files inside the images were compared with that tree's before the run, byte for byte. Grep at D made 198 runs, one for each arm and date, and used a mean of 4.63 commands an answer in H- and 3.08 in H+, 11 at most, of the 40 it is allowed. One of its runs (H-, 2021-05-16) stopped before it sent a request, when the network check that precedes every run timed out reading from the API, and was run again; no other invocation stopped. The four systems used 34.9 million input tokens and 0.8 million output tokens: about $3.90 at the price basis the manifest records, which is for prompts of up to 100,000 tokens, and 18 of long context's 600 prompts were longer.
 
 ## Every run of an entrant on the split
 
-[DEVIATIONS.md](../../DEVIATIONS.md#after-the-prereg-v012-tag) promises a line here for every run of a registered entrant on the development split, with its date, the adapter's commit, the items and the score, and a line for every change made to an adapter after it has answered a development item. None has run yet.
+[DEVIATIONS.md](../../DEVIATIONS.md#after-the-prereg-v012-tag) promises a line here for every run of a registered entrant on the development split, with its date, the adapter's commit, the items and the score, and a line for every change made to an adapter after it has answered a development item. Four entrants have run, once each, and no adapter has been changed since.
 
 | Date (UTC) | Entrant | Adapter's commit | Items | H- accuracy | Note |
 |---|---|---|---|---:|---|
+| 2026-12-24 | `oracle` | 42298ad | the first 100, both arms, three runs | 98.7% | |
+| 2026-12-24 | `long-context` | 42298ad | the first 100, both arms, three runs | 95.0% | |
+| 2026-12-24 | `grep-at-d` | 42298ad | the first 100, both arms, three runs | 92.0% | one date's run stopped at the network check, before any request, and was run again |
+| 2026-12-24 | `closed-book` | 42298ad | the first 100, both arms, three runs | 50.3% | |
 
 ## Files, and running it again
 
 - `rules/answers.jsonl` and `rules/entries.json`: the rows and the entries file that the script wrote.
 - `rules/all/` and `rules/first-50/`: the scorer's results.md and results.json on every item and on the first 100.
+- `models/answers/`: the four systems' rows, one file a system, as `harness.py rows` wrote them.
+- `models/first-50/`: the scorer's results.md and results.json for the four together, on the first 100.
+- `models/runs.json`: each run directory's record of its invocations, image ids, calls and tokens.
 
 With the H- stream built ([docs/rebuilding.md](../../docs/rebuilding.md#building-the-streams)):
 
@@ -69,3 +111,18 @@ uv run asofbench score --data data/dev-v0.1 --answers ../asofbench-runs/dev-rule
 ```
 
 Add `--items data/dev-v0.1/first-50.json` and another `--out` for the first 100. The script refuses data/v0.1, and any build that holds an item with a v0.1 item's id.
+
+The model baselines are run as [systems/README.md](../../systems/README.md) says, with the development build in place of data/v0.1: `--data data/dev-v0.1 --items data/dev-v0.1/first-50.json` to `harness.py requests`, and `--data data/dev-v0.1` to grep at D's `run_dates.py`. Their rows are scored with:
+
+```bash
+uv run asofbench score --data data/dev-v0.1 --items data/dev-v0.1/first-50.json \
+    --answers results/dev-baselines/models/answers/closed-book.jsonl \
+        results/dev-baselines/models/answers/oracle.jsonl \
+        results/dev-baselines/models/answers/long-context.jsonl \
+        results/dev-baselines/models/answers/grep-at-d.jsonl \
+    --out ../asofbench-runs/dev-baselines-score \
+    --answering-model claude-haiku-5-5 \
+    --answering-settings "effort medium, adaptive thinking, default temperature" \
+    --construction-model none --embedding-model none \
+    --message-cues streams/h-minus.jsonl.message_cues.json
+```

@@ -104,4 +104,4 @@ Fixed on 2026-12-24 (UTC), before any model had answered a development item. Wha
 - **What it cannot show.** It is an indication, not a gate. The gates decide only in the registered pilot run: all six pilot systems, on pilot.json's items, on data/v0.1. Four baselines on other proposals decide nothing.
 - **What it discloses.** After this run, how the baselines behave on questions built like the headline's is known while six adapters are still unwritten, the author's own `ppr` among them. [DEVIATIONS.md](../../DEVIATIONS.md#after-the-prereg-v012-tag) records that.
 
-The run's results, once it has been made, go in [results/dev-baselines](../../results/dev-baselines/README.md), which already holds the two rules.
+The run was made on 2026-12-24 (UTC), after this section was fixed, and the section has not been changed since. Its results, read by these rules, are in [results/dev-baselines](../../results/dev-baselines/README.md#the-four-model-baselines).

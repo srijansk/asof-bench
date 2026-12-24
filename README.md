@@ -8,7 +8,7 @@
 
 Memory systems for agents promise to track how facts change. This benchmark tests that promise on real decision records: 905 questions about what the Python Enhancement Proposals (PEPs) and Ethereum's Improvement Proposals and Requests for Comments (EIPs, ERCs) had recorded as decided on a past date. Every answer key is computed from their git histories, not written by a model or annotator. Each of seven systems is compared with grep at D, the same model reading the repository at the question's date D.
 
-**Status: frozen on 2026-11-01, before any system answered. No system has answered a v0.1 question yet.** The Graphiti cost pilot has run ([results/m0](results/m0/README.md)), and [the roadmap](#status-and-roadmap) says which steps are done. Today you can rebuild every answer key, see [what a default answer and the commit messages give on the headline](#what-a-default-answer-and-the-kept-messages-give), and score your own system ([quick start](#quick-start)).
+**Status: frozen on 2026-11-01, before any system answered. No system has answered a v0.1 question yet.** The Graphiti cost pilot has run ([results/m0](results/m0/README.md)), and [the roadmap](#status-and-roadmap) says which steps are done. Today you can rebuild every answer key, see [what a default answer and the commit messages give on the headline](#what-a-default-answer-and-the-kept-messages-give), develop a system on [300 questions built like the headline's about other proposals](data/dev-v0.1/README.md), and score your own system ([quick start](#quick-start)).
 
 ## An example
 
@@ -39,7 +39,7 @@ head -n 1 data/v0.1/questions.jsonl
 {"answer_type":"status","arms":["H+","H-"],"as_of":"2021-09-03",...,"question":"What was the status of PEP 643 (\"Metadata for Package Source Distributions\") as of the end of 2021-09-03 (UTC)? Answer with exactly one value from: Draft, Active, ...","stratum":"change"}
 ```
 
-Run the four pipeline commands, the scorer included, on a toy corpus of synthetic repositories in about two seconds. Develop a system there, never on a v0.1 item ([examples](examples/README.md)):
+Run the four pipeline commands, the scorer included, on a toy corpus of synthetic repositories in about two seconds. Develop a system there and on the [development split](data/dev-v0.1/README.md), never on a v0.1 item ([examples](examples/README.md)):
 
 ```bash
 uv run python examples/toy_world.py ../asofbench-toy
@@ -121,7 +121,7 @@ This is asof-bench v0.1 (the package `asofbench` 0.1.0). A result is comparable 
 
 ## Enter a system
 
-A system receives each item's question text and nothing else from data/v0.1. From the corpora it reads only what the registration gives it: most systems ingest their arm's whole stream; grep at D reads the files and log as of the date. It runs where the only routes out lead to the answering model's API and, for a store a language model builds, the construction model's. Each item is asked three times, and each answer is one JSON row, such as `{"id": ..., "system": "my-system", "arm": "H-", "run": 1, "answer": "Draft", ...}`, for `asofbench score`. Any other system can be scored today as an outside entry, declared in an entries file such as `{"my-system": {}}`, and is never compared in the headline. [docs/entering-a-system.md](docs/entering-a-system.md) has the full rules, and [docs/data-format.md](docs/data-format.md) the answer rows. Maintainers of entered systems are invited to review their adapters before any scored run: open an issue.
+A system receives each item's question text and nothing else from data/v0.1. From the corpora it reads only what the registration gives it: most systems ingest their arm's whole stream; grep at D reads the files and log as of the date. It runs where the only routes out lead to the answering model's API and, for a store a language model builds, the construction model's. Each item is asked three times, and each answer is one JSON row, such as `{"id": ..., "system": "my-system", "arm": "H-", "run": 1, "answer": "Draft", ...}`, for `asofbench score`. Before any of that, a system can be developed on [data/dev-v0.1](data/dev-v0.1/README.md): 300 status questions built like the headline's, about proposals that no v0.1 question asks about, outside the registration. Any other system can be scored today as an outside entry, declared in an entries file such as `{"my-system": {}}`, and is never compared in the headline. [docs/entering-a-system.md](docs/entering-a-system.md) has the full rules, and [docs/data-format.md](docs/data-format.md) the answer rows. Maintainers of entered systems are invited to review their adapters before any scored run: open an issue.
 
 ## Documentation
 

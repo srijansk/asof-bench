@@ -1,7 +1,19 @@
 {
+  "earlier_attempts": [
+    {
+      "answers": 0,
+      "draw": "the first draw of the split, which the second replaced",
+      "elapsed_s": 3.034,
+      "exit": 2,
+      "started_at": "2026-12-24T06:58:25Z",
+      "stop": "anthropic AuthenticationError",
+      "system": "closed-book",
+      "tokens": 0
+    }
+  ],
   "items": "the 100 items of data/dev-v0.1/first-50.json, in both arms, three runs each",
   "model": "claude-haiku-5-5",
-  "note": "What each system's run directory recorded: the requests file's SHA-256, each invocation of the answering command with the image ids it ran, and the calls and tokens that the usage logs hold. One entry per system; grep at D's is over its 198 runs, one per arm and date.",
+  "note": "What each system's run directory recorded: the requests file's SHA-256, each invocation of the answering command with the image ids it ran, and the calls and tokens that the usage logs hold. One entry per system; grep at D's is over its 198 runs, one per arm and date. earlier_attempts lists every invocation that came before the run and answered nothing.",
   "systems": {
     "closed-book": {
       "calls": 600,
@@ -22,9 +34,26 @@
       ],
       "requests": 600,
       "requests_sha256": "9af02bd1fc6bbc214b2b339cfa6aafdc207e94f446e7664518e400581addb0cc",
+      "response_fields": [
+        "answer",
+        "error",
+        "key",
+        "thinking_blocks",
+        "tokens_in",
+        "tokens_out",
+        "tool_calls",
+        "wall_s"
+      ],
+      "responses": 600,
+      "responses_with_error_code": 0,
       "rows": 600,
       "rows_sha256": "dc45e71624009c98ffc7258012d8a003ee4d1c13ee1b32f4a065851c85778657",
       "tokens_in": 270084,
+      "tokens_in_split": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 270084
+      },
       "tokens_out": 204904
     },
     "grep-at-d": {
@@ -55,6 +84,18 @@
       "invocations": 199,
       "last_started_at": "2026-12-24T18:49:01Z",
       "requests": 600,
+      "response_fields": [
+        "answer",
+        "error",
+        "key",
+        "thinking_blocks",
+        "tokens_in",
+        "tokens_out",
+        "tool_calls",
+        "wall_s"
+      ],
+      "responses": 600,
+      "responses_with_error_code": 0,
       "rows": 600,
       "rows_sha256": "90fc339d1f376334ed176c63173bbb4dc840908debfb01b0101c8a6cffb31992",
       "stopped_invocations": [
@@ -71,6 +112,11 @@
         }
       ],
       "tokens_in": 10420698,
+      "tokens_in_split": {
+        "cache_creation_input_tokens": 3372642,
+        "cache_read_input_tokens": 7041296,
+        "input_tokens": 6760
+      },
       "tokens_out": 517961
     },
     "long-context": {
@@ -92,9 +138,26 @@
       ],
       "requests": 600,
       "requests_sha256": "a340591dc07e8dec510b8748f49bcbe8372fc4b5b38b85f713f72d999107289a",
+      "response_fields": [
+        "answer",
+        "error",
+        "key",
+        "thinking_blocks",
+        "tokens_in",
+        "tokens_out",
+        "tool_calls",
+        "wall_s"
+      ],
+      "responses": 600,
+      "responses_with_error_code": 0,
       "rows": 600,
       "rows_sha256": "27f2618c90150f947c038574f914a4cb459482035dcad06f18ac5db6669396ca",
       "tokens_in": 15651201,
+      "tokens_in_split": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 15651201
+      },
       "tokens_out": 73371
     },
     "oracle": {
@@ -116,10 +179,28 @@
       ],
       "requests": 600,
       "requests_sha256": "c87b4c978809ee9296e83c43935f790eea11a1a02fc8d8e1359242dd6499a057",
+      "response_fields": [
+        "answer",
+        "error",
+        "key",
+        "thinking_blocks",
+        "tokens_in",
+        "tokens_out",
+        "tool_calls",
+        "wall_s"
+      ],
+      "responses": 600,
+      "responses_with_error_code": 0,
       "rows": 600,
       "rows_sha256": "afc3778ca0efc2a7de4f1d927648c702af8de5715d56b01208807189b7224d9c",
       "tokens_in": 8544864,
+      "tokens_in_split": {
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "input_tokens": 8544864
+      },
       "tokens_out": 35765
     }
-  }
+  },
+  "transcripts": "none kept: a response holds the answer, the error code and the counts (response_fields), and grep at D's trees were removed after each date's run"
 }

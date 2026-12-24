@@ -2,9 +2,14 @@
 
 The document tests need no clone, no Docker and no model. They check that the committed rows are
 three runs of the first 100 items in both arms, that scoring them again gives the committed
-results, and that every score, count and reading that results/dev-baselines/README.md gives for
-the model baselines is those results' or the rows'. The corpus test, which needs the clones,
-rebuilds the H- stream's message cues and checks the page's table by the three groups.
+results, and that the scores, the counts and the reading that results/dev-baselines/README.md
+gives are those results' or the rows'. What the page says of the run itself is checked against
+models/runs.json, the record made from the run directories, which are not in the repository.
+The corpus test, which needs the clones, rebuilds the H- stream's message cues and checks the
+page's table by the three groups and its weighting to the pilot's mix.
+
+Not checked by any test: the two quotations, that the images were compared before the run, and
+the order of events, which rests on local commit times.
 """
 
 from __future__ import annotations
@@ -33,6 +38,9 @@ SETTINGS = ["--answering-model", "claude-haiku-5-5", "--answering-settings",
             "--construction-model", "none", "--embedding-model", "none"]
 GATE = 85  # the level at which section 13's gates read the pilot
 MARGIN = 5  # the margin for noise that the split's page set before the run
+# SHA-256 of the split page's section on the first baseline run as commit 0e81276 held it,
+# before any model answered an item: from its heading to its closing pointer line.
+READING = "a7de291583e339b069f5dec9184c79a249a29a7bca381546a0c15ec660c7b362"
 
 
 def load(name: str):
@@ -169,13 +177,26 @@ def test_the_reading_the_page_gives_is_the_one_the_scores_select():
     assert f"1. *{GATE}% or more, and long context too.*" in reading
     assert f"so a score within {MARGIN} points of a level is reported as at that level" in reading
     assert "The run was made on 2026-12-24 (UTC), after this section was fixed" in reading
+    fixed = reading.split("## The first baseline run, and how it will be read", 1)[1]
+    fixed = fixed.split("The run was made on 2026-12-24 (UTC)", 1)[0]
+    assert sha256(fixed.encode("utf-8")).hexdigest() == READING  # unchanged since before the run
     # noise: neither pooled score is within the margin of a level; grep at D's PEP half is
     levels = (GATE, 77, 62)
     assert all(abs(score - level) > MARGIN for score in (grep, long) for level in levels)
     pep = 100 * found[("grep-at-d", "H-")]["pep"]
     assert abs(pep - GATE) <= MARGIN
-    assert (f"Neither score is within {MARGIN} points of {GATE}%, the margin the page set. Grep "
-            f"at D's PEP half is: {pep:.1f}%, on 50 items.") in said
+    assert (f"Neither score is within {MARGIN} points of {GATE}%, the margin the page set; grep "
+            f"at D's PEP half, {pep:.1f}% on 50 items, is.") in said
+    right = runs_right("grep-at-d")
+    wrong_rows = sum(3 - n for n in right.values())
+    wrong_items = [i for i, n in right.items() if n < 3]
+    never = [i for i, n in right.items() if n == 0]
+    assert (f"grep at D's {wrong_rows} wrong rows are {len(wrong_items)} items, {len(never)} of "
+            "them wrong in every run.") in said
+    majority = sum(n >= 2 for n in right.values())
+    low, high = scoring.wilson(majority, len(right))
+    assert (f"On majority results it has {majority} of the 100, whose Wilson 95% interval is "
+            f"{100 * low:.1f}% to {100 * high:.1f}%.") in said
 
 
 def test_what_else_the_page_says_is_the_results_and_the_rows():
@@ -184,8 +205,22 @@ def test_what_else_the_page_says_is_the_results_and_the_rows():
             for s in ("grep-at-d", "long-context")}
     assert (f"**Withholding the headers costs grep at D {cost['grep-at-d']:.1f} points and "
             f"long context {cost['long-context']:.1f}.**") in said
+    rows_right = {arm: sum(runs_right("long-context", arm).values()) for arm in ("H-", "H+")}
+    assert (f"Long context's is within noise: {rows_right['H-']} rows right of 300 against "
+            f"{rows_right['H+']}.") in said
+    given = [r["answer"] for r in rows("grep-at-d")
+             if r["arm"] == "H-" and "-PEP-3114-" in r["id"]]
+    assert sorted(given) == ["Accepted", "Draft", "Draft"]
+    assert "grep at D answers Draft for PEP 3114 in two of its three runs" in said
     grep = 100 * found[("grep-at-d", "H-")]["all"]
-    assert f"At {grep:.1f}% it leaves {100 - grep:.0f} points" in said
+    assert f"At {grep:.1f}% grep at D leaves {100 - grep:.0f} points." in said
+    best = sum(n >= 2 for n in runs_right("long-context").values())
+    assert best > sum(n >= 2 for n in runs_right("grep-at-d").values())
+    room = 100 - best
+    assert (f"has {best} of the 100 right on majority results, so no system can test "
+            f"significantly above it on these items: {room} items to none is p = "
+            f"{scoring.mcnemar_exact(room, 0)} by the exact McNemar test") in said
+    assert scoring.mcnemar_exact(room, 0) >= 0.05
     # closed book against answering Draft to every item, which the rules' results give
     rules = json.loads(text(RESULTS / "rules" / "first-50" / "results.json"))
     draft = sum(round(r["accuracy_mean_over_runs"] * r["n_items"]) for r in rules["results"]
@@ -226,6 +261,27 @@ def test_the_page_s_account_of_what_grep_at_d_gets_wrong_is_the_rows_and_the_gol
     assert len(never) == 6 and len(sometimes) == 4
     assert (f"It is wrong in one or two runs on four more (PEPs "
             f"{listed([number(i) for i in sometimes])}).") in said
+    # its wrong answers against closed book's, item by item and run by run
+    closed = {(r["id"], r["run"]): r["answer"] for r in rows("closed-book") if r["arm"] == "H-"}
+    grep = {(r["id"], r["run"]): r["answer"] for r in rows("grep-at-d") if r["arm"] == "H-"}
+    questions = {q["id"]: q for q in hb.read_jsonl(DEV / "questions.jsonl")}
+    wrong = [k for k, a in grep.items()
+             if not scoring.score_answer(questions[k[0]], gold[k[0]], a)["correct"]]
+    same = sum(grep[k] == closed[k] for k in wrong)
+    assert all(grep[(i, run)] == closed[(i, run)] for i in never for run in (1, 2, 3))
+    assert all(len({closed[(i, run)] for run in (1, 2, 3)}) == 1 for i in never)
+    assert (f"and {same} of its {len(wrong)} wrong rows give closed book's answer for the same "
+            "item and run.") in said
+    split = {x["arm"]: x for x in committed()["closed_book_split"]
+             if (x["system"], x["corpus"]) == ("grep-at-d", "pep")}
+    minus, plus = split["H-"], split["H+"]
+    assert (f"In H-, on the {minus['closed_book_right_items']} PEPs that closed book has right "
+            f"on majority results it scores {pct(minus['closed_book_right_accuracy'])}, and on "
+            f"the {minus['closed_book_wrong_items']} that closed book has wrong, "
+            f"{pct(minus['closed_book_wrong_accuracy'])}; in H+ the same two figures are "
+            f"{pct(plus['closed_book_right_accuracy'])} and "
+            f"{pct(plus['closed_book_wrong_accuracy'])}") in said
+    assert "The run kept no transcript of the agent's commands" in said
     # the Draft column of the table by the three groups needs only the gold
     drafts = [i for i in first_ids() if gold[i]["gold"] == "Draft"]
     for system, name in SYSTEMS.items():
@@ -248,10 +304,34 @@ def test_the_page_s_account_of_the_run_is_what_the_run_directories_recorded():
     longer = sum(r["tokens_in"] > 100_000 for r in rows("long-context"))
     assert not any(r["tokens_in"] > 100_000 for s in SYSTEMS if s != "long-context"
                    for r in rows(s))
+    longest = sum(r["tokens_in"] > 200_000 for r in rows("long-context"))
+    cached = recorded["grep-at-d"]["tokens_in_split"]
+    assert sum(cached.values()) == recorded["grep-at-d"]["tokens_in"]
     assert (f"The four systems used {tokens_in / 1e6:.1f} million input tokens and "
-            f"{tokens_out / 1e6:.1f} million output tokens: about ${dollars:.2f} at the price "
-            "basis the manifest records, which is for prompts of up to 100,000 tokens, and "
-            f"{longer} of long context's 600 prompts were longer.") in said
+            f"{tokens_out / 1e6:.1f} million output tokens: about ${dollars:.2f} if every token "
+            "is priced at the manifest's price basis.") in said
+    assert (f"{longer} of long context's 600 prompts were longer ({longest} of them over "
+            f"200,000), and all but {cached['input_tokens']:,} of grep at D's "
+            f"{recorded['grep-at-d']['tokens_in'] / 1e6:.1f} million input tokens were cache "
+            "writes and cache reads") in said
+    for system in SYSTEMS:
+        assert recorded[system]["responses"] == 600
+        assert recorded[system]["responses_with_error_code"] == 0
+    assert "answered every one, none with an error code" in said
+    whole = json.loads(text(MODELS / "runs.json"))
+    assert whole["earlier_attempts"] == [{
+        "system": "closed-book", "draw": "the first draw of the split, which the second replaced",
+        "started_at": "2026-12-24T06:58:25Z", "elapsed_s": 3.034, "exit": 2,
+        "stop": "anthropic AuthenticationError", "answers": 0, "tokens": 0}]
+    assert ("An earlier attempt at closed book, on the first draw of the split at 06:58 UTC on "
+            "the same day, stopped at its first requests with an authentication error and "
+            "answered nothing") in said
+    started = min(i["started_at"] for s in ("closed-book", "oracle", "long-context")
+                  for i in recorded[s]["invocations"])
+    assert whole["earlier_attempts"][0]["started_at"] < started
+    assert "answer" in recorded["grep-at-d"]["response_fields"]
+    assert not {"transcript", "messages", "commands"} & set(
+        recorded["grep-at-d"]["response_fields"])
     grep = recorded["grep-at-d"]
     calls = {arm: [r["tool_calls"] for r in rows("grep-at-d") if r["arm"] == arm]
              for arm in ("H+", "H-")}
@@ -280,7 +360,9 @@ def test_the_front_page_the_limitations_and_the_deviations_give_the_same_scores(
     assert (f"grep at D is right on {grep} and long context on {long}, both above the {GATE}% at "
             f"which section 13's gates read the pilot; the oracle is at {oracle} and closed "
             f"book at {closed}.") in front
-    assert f"grep at D scores {grep} and long context {long}. If the registered pilot" in front
+    assert (f"grep at D scores {grep} and long context {long}; weighted to the pilot's mix of "
+            "items, grep at D comes to between ") in front
+    assert "Four of the registered entrants then answered the first 100" in front
     assert "**Run on the development split; no v0.1 item answered.**" in front
     assert "No run has measured grep at D on a v0.1 item." in front
     limitations = text(ROOT / "docs" / "limitations.md")
@@ -294,6 +376,53 @@ def test_the_front_page_the_limitations_and_the_deviations_give_the_same_scores(
             f"{closed}") in section
     assert "Each adapter ran as `systems/` stands at commit 42298ad" in section
     assert "No v0.1 item was answered" in section
+    assert "stopped with an authentication error and answered nothing" in section
+    assert "This order rests on local commit times" in section
+
+
+def test_the_pilot_holds_more_of_the_items_whose_answer_is_active():
+    """The count that needs no clone: the PEPs whose gold is Active, here, in the pilot's
+    headline items and in the headline's."""
+    said = page()
+    dev = {g["id"]: g["gold"] for g in hb.read_jsonl(DEV / "gold.jsonl")}
+    here = [i for i in first_ids() if dev[i] == "Active"]
+    assert here and all("-PEP-" in i for i in here)
+    right = runs_right("grep-at-d")
+    assert all(right[i] == 0 for i in here)
+    questions = {q["id"]: q for q in hb.read_jsonl(DATA / "questions.jsonl")}
+    gold = {g["id"]: g["gold"] for g in hb.read_jsonl(DATA / "gold.jsonl")}
+    headline = [q["id"] for q in hb.headline(list(questions.values()))]
+    pilot = set(json.loads(text(DATA / "pilot.json"))["ids"]) & set(headline)
+    assert (len(headline), len(pilot)) == (300, 100)
+    active = [i for i in headline if gold[i] == "Active"]
+    assert all(questions[i]["corpus"] == "pep" for i in active)
+    assert (f"These 100 items hold {len(here)} PEPs whose answer is Active, and grep at D gets "
+            f"both wrong in every run; the pilot's 100 headline items hold "
+            f"{sum(i in pilot for i in active)}, and the headline's 300 hold {len(active)}.") \
+        in said
+    more = sum(i in pilot for i in active)
+    limitations = text(ROOT / "docs" / "limitations.md")
+    assert f"its 100 headline items hold {more} PEPs whose answer is Active" in limitations
+    assert f"against {len(here)} and 10 here" in limitations
+    assert f"({more} against {len(here)})" in text(ROOT / "DEVIATIONS.md")
+    # this run's accuracy for each corpus and answer, weighted by the pilot's counts of them;
+    # an answer that none of these items has is counted all wrong, then all right
+    asked = {q["id"]: q for q in hb.read_jsonl(DEV / "questions.jsonl")}
+    cells: dict = {}
+    for i in first_ids():
+        cells.setdefault((asked[i]["corpus"], dev[i]), []).append(i)
+    absent = [i for i in pilot if (questions[i]["corpus"], gold[i]) not in cells]
+    assert len(absent) == 2
+    ranges = []
+    for system in ("grep-at-d", "long-context"):
+        ok = runs_right(system)
+        held = sum(sum(ok[j] for j in cells[key]) / (3 * len(cells[key]))
+                   for i in pilot if (key := (questions[i]["corpus"], gold[i])) in cells)
+        ranges.append(f"{pct(held / len(pilot))} to {pct((held + len(absent)) / len(pilot))}")
+    assert (f"by corpus and answer, {ranges[0]} and {ranges[1]}, a range because two of the "
+            "pilot's items have an answer that none of these has.") in said
+    assert (f"weighted by corpus and answer they give grep at D {ranges[0]} and long context "
+            f"{ranges[1]}.") in limitations
 
 
 # --- the table by the three groups, with the clones ---------------------------------------------
@@ -328,3 +457,48 @@ def test_the_table_by_the_three_groups_is_what_the_rows_and_a_rebuilt_stream_giv
     peps = sum("-PEP-" in i for i in groups["neither"])
     assert (sizes[2], peps) == (10, 9)
     assert "The last column is ten items, nine of them PEPs:" in said
+    # this run's accuracy in each group, weighted by the pilot's group sizes
+    registered = {q["id"]: q for q in hb.read_jsonl(DATA / "questions.jsonl")}
+    answer = {g["id"]: g["gold"] for g in hb.read_jsonl(DATA / "gold.jsonl")}
+    pilot = [i for i in json.loads(text(DATA / "pilot.json"))["ids"]
+             if i in {q["id"] for q in hb.headline(list(registered.values()))}]
+
+    def group(question: dict, status: str) -> str:
+        if status == hb.DEFAULT:
+            return "draft"
+        return "named" if hb.named(question, status, cues) else "neither"
+
+    def cells(ids: list[str], by: dict, value: dict, corpus: bool) -> dict:
+        found: dict = {}
+        for i in ids:
+            key = group(by[i], value[i])
+            found.setdefault((by[i]["corpus"], key) if corpus else key, []).append(i)
+        return found
+
+    assert len(cells(pilot, registered, answer, False)["neither"]) == 18
+    assert (f"These 100 hold {sizes[2]} items of the third group below, and the pilot's hold "
+            "18.") in said
+    weighted = {}
+    for corpus in (False, True):
+        here = cells(first_ids(), questions, gold, corpus)
+        there = cells(pilot, registered, answer, corpus)
+        assert set(there) <= set(here)
+        for system in ("grep-at-d", "long-context"):
+            ok = runs_right(system)
+            share = sum(len(there[k]) * sum(ok[i] for i in here[k]) / (3 * len(here[k]))
+                        for k in there) / len(pilot)
+            weighted[(system, corpus)] = pct(share)
+    assert (f"gives grep at D {weighted[('grep-at-d', False)]} and long context "
+            f"{weighted[('long-context', False)]}; by corpus and group, "
+            f"{weighted[('grep-at-d', True)]} and {weighted[('long-context', True)]}; by corpus "
+            "and answer, ") in said
+    lowest = said.split("by corpus and answer, ", 1)[1].split("%", 1)[0]
+    highest = max(float(weighted[("grep-at-d", c)].rstrip("%")) for c in (False, True))
+    assert float(lowest) < 85 < highest
+    for sentence in ("and weighted to that mix it comes to", "grep at D comes to"):
+        assert (f"{sentence} between {float(lowest):.0f}% and {highest:.0f}%, depending on how "
+                "the items are grouped.") in text(ROOT / "README.md")
+    limitations = text(ROOT / "docs" / "limitations.md")
+    assert (f"give grep at D {weighted[('grep-at-d', False)]} and long context "
+            f"{weighted[('long-context', False)]} ({weighted[('grep-at-d', True)]} and "
+            f"{weighted[('long-context', True)]} by corpus and group)") in limitations

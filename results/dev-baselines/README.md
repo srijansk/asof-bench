@@ -85,7 +85,7 @@ What a reader should know about the order of events. An earlier attempt at close
 
 ## Every run of an entrant on the split
 
-[DEVIATIONS.md](../../DEVIATIONS.md#after-the-prereg-v012-tag) promises a line here for every run of a registered entrant on the development split, with its date, the adapter's commit, the items and the score, and a line for every change made to an adapter after it has answered a development item. Four entrants have answered, in one run each; closed book had one attempt before that, which answered nothing and has a line of its own. No adapter has been changed since.
+[DEVIATIONS.md](../../DEVIATIONS.md#after-the-prereg-v012-tag) promises a line here for every run of a registered entrant on the development split, with its date, the adapter's commit, the items and the score, and a line for every change made to an adapter after it has answered a development item. Four entrants have answered, in one run each; closed book had one attempt before that, which answered nothing and has a line of its own. One adapter has been changed since, grep at D's, and no model has been run with the change ([below](#every-change-to-an-adapter-since-it-answered)).
 
 | Date (UTC) | Entrant | Adapter's commit | Items | H- accuracy | Note |
 |---|---|---|---|---:|---|
@@ -94,6 +94,14 @@ What a reader should know about the order of events. An earlier attempt at close
 | 2026-12-24 | `long-context` | 42298ad | the first 100, both arms, three runs | 95.0% | |
 | 2026-12-24 | `grep-at-d` | 42298ad | the first 100, both arms, three runs | 92.0% | one date's run stopped at the network check, before any request, and was run again |
 | 2026-12-24 | `closed-book` | 42298ad | the first 100, both arms, three runs | 50.3% | |
+
+### Every change to an adapter since it answered
+
+| Date (UTC) | Entrant | Commit | What changed | H- accuracy before | H- accuracy after |
+|---|---|---|---|---:|---|
+| 2026-12-29 | `grep-at-d` | 60b0f68 | the agent logs each command and what its output showed | 92.0% | none: no model has been run since the change |
+
+The change to grep at D is a [command log](../../systems/README.md#grep-at-d), added because the run above kept no transcript. It is meant to change no answer: with a stand-in for the API, the agent sends the same requests, runs the same commands and returns the same answers with the log and without it, and the prompts, the tool, the limits and the settings are as they were. That is a test of the code and not a score. The scores on this page are those of the adapter at 42298ad, and the log cannot say anything about that run.
 
 ## Files, and running it again
 

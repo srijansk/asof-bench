@@ -105,3 +105,7 @@ Fixed on 2026-12-24 (UTC), before any model had answered a development item. Wha
 - **What it discloses.** After this run, how the baselines behave on questions built like the headline's is known while six adapters are still unwritten, the author's own `ppr` among them. [DEVIATIONS.md](../../DEVIATIONS.md#after-the-prereg-v012-tag) records that.
 
 The run was made on 2026-12-24 (UTC), after this section was fixed, and the section has not been changed since. Its results, read by these rules, are in [results/dev-baselines](../../results/dev-baselines/README.md#the-four-model-baselines).
+
+## Licence
+
+The data files here, `questions.jsonl`, `gold.jsonl`, `first-50.json`, `graphiti-reduced.json` and `MANIFEST.json`, are released under CC0 1.0 ([LICENSE-DATA](../../LICENSE-DATA)), on the same terms as data/v0.1. This page is a document, under the MIT licence ([LICENSE](../../LICENSE)). [docs/data-and-licences.md](../../docs/data-and-licences.md) gives the terms of the sources.

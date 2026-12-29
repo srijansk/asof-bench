@@ -131,3 +131,7 @@ uv run asofbench score --data data/dev-v0.1 --items data/dev-v0.1/first-50.json 
     --construction-model none --embedding-model none \
     --message-cues streams/h-minus.jsonl.message_cues.json
 ```
+
+## Licence
+
+The answer rows, the entries file, `models/runs.json` and the scorer's results.md and results.json files here are released under CC0 1.0 ([LICENSE-DATA](../../LICENSE-DATA)), on the same terms as data/v0.1. This page is a document, under the MIT licence ([LICENSE](../../LICENSE)). [docs/data-and-licences.md](../../docs/data-and-licences.md) gives the terms of the sources.

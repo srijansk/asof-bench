@@ -28,6 +28,7 @@ from image_files import (
 from reader import answer_requests as reader
 
 agent = grep_modules.agent()
+command_log = grep_modules.command_log()
 server = grep_modules.command_server()
 
 SYSTEMS = Path(__file__).resolve().parents[1]
@@ -114,9 +115,10 @@ def test_grep_at_d_s_image_is_the_reader_s_with_the_agent_s_files_and_no_others(
     assert re.findall(r"^FROM (\S+)$", DOCKERFILE, re.M) == ["asofbench/reader"]
     own = package_files_needed(GREP_AT_D / "agent.py", "grep_at_d", GREP_AT_D)
     # The agent imports its self-test (for --self-test), which imports the agent back.
-    assert own == {"agent.py", "selftest.py"}
+    assert own == {"agent.py", "command_log.py", "selftest.py"}
     assert copied_python_files(DOCKERFILE, "grep-at-d") == own
-    assert "COPY grep-at-d/agent.py grep-at-d/selftest.py /app/grep_at_d/\n" in DOCKERFILE
+    assert ("COPY grep-at-d/agent.py grep-at-d/command_log.py grep-at-d/selftest.py "
+            "/app/grep_at_d/\n") in DOCKERFILE
     # Nothing that the reader image holds is copied again, and nothing of the sandbox's.
     assert copied_shared_files(DOCKERFILE) == set()
     assert copied_python_files(DOCKERFILE, "reader") == set()
@@ -251,6 +253,12 @@ def test_grep_at_d_s_config_records_what_the_code_sends_and_runs():
     assert "trees.json" in CONFIG["run"]["trees"] and "given to no container" in (
         CONFIG["run"]["trees"])
     assert "trees.json" in CONFIG["network_policy"]["unreachable"]
+    # The command log's two files, and which of them stays local.
+    logged = CONFIG["run"]["command_log"]
+    assert f"{command_log.COMMANDS}, which holds no output" in logged
+    assert f"{command_log.OUTPUTS}, which stays on the machine" in logged
+    assert str(command_log.QUOTED_WORDS) in logged and "2,000" in logged
+    assert command_log.MAX_COMMAND_CHARS == 2_000
     assert all(name in installed["per_run"] for name in ("grep at D's", "the reader's"))
     assert CONFIG["requests"]["fields"] == ["key", "question"]
     text = (GREP_AT_D / "config.json").read_text(encoding="utf-8")

@@ -2,7 +2,8 @@
 name (the registration's identifier, with hyphens), and grep at D's image holds its agent as the
 package ``grep_at_d`` (/app/grep_at_d). So the tests import the directory under that same name:
 ``package`` puts a package ``grep_at_d`` whose path is systems/grep-at-d in ``sys.modules``, once,
-and the modules are then ``grep_at_d.agent`` and ``grep_at_d.selftest``, as in the image, and
+and the modules are then ``grep_at_d.agent``, ``grep_at_d.command_log`` and
+``grep_at_d.selftest``, as in the image, and
 ``grep_at_d.run_dates`` and ``grep_at_d.sandbox.command_server``, which the image does not hold.
 Inside an image whose own ``grep_at_d`` is on the path, the tests still read the files they are
 given. Standard library only; pytest collects no test here."""
@@ -34,6 +35,10 @@ def module(name: str) -> ModuleType:
 
 def agent() -> ModuleType:
     return module("agent")
+
+
+def command_log() -> ModuleType:
+    return module("command_log")
 
 
 def selftest() -> ModuleType:

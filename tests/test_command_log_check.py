@@ -72,3 +72,45 @@ def test_the_items_are_the_ones_the_plan_s_rule_picks():
     assert len(set(picked["ids"])) == 20
     page = (CHECK / "README.md").read_text(encoding="utf-8")
     assert all(f"`{i}`" in page for i in picked["ids"])
+
+
+def test_the_results_are_the_ones_in_the_outcomes_and_the_readings():
+    """The table recounted from outcomes.jsonl, each row's gold and score from the split, and the
+    readings by hand: whom they cover, by the plan's rule, and their counts."""
+    def rows(name: str) -> list[dict]:
+        return [json.loads(line) for line in (CHECK / name).read_text("utf-8").splitlines()]
+
+    items = json.loads((CHECK / "items.json").read_text())
+    outcomes, page = rows("outcomes.jsonl"), (CHECK / "README.md").read_text(encoding="utf-8")
+    gold = {g["id"]: g["gold"] for g in map(json.loads, (
+        ROOT / "data/dev-v0.1/gold.jsonl").read_text(encoding="utf-8").splitlines())}
+    assert {(r["id"], r["arm"], r["run"]) for r in outcomes} == {
+        (i, arm, run) for i in items["ids"] for arm in ("H-", "H+") for run in (1, 2, 3)}
+    assert all(r["gold"] == gold[r["id"]] and r["correct"] == (r["answer"] == r["gold"])
+               and r["error"] is None and r["log_matches_response"] for r in outcomes)
+    for arm in ("H-", "H+"):
+        for group in ("past-wrong", "past-right"):
+            for right in (True, False):
+                part = [r for r in outcomes if (r["arm"], r["group"], r["correct"])
+                        == (arm, group, right)]
+                cells = [len(part), *(sum(r[name] for r in part) for name in (
+                    "answer_shown", "answer_shown_any_case", "gold_shown",
+                    "gold_shown_any_case")),
+                    sum(r["answer"] == r["closed_book_most"] for r in part)]
+                assert (f"| {arm} | {group} | {'right' if right else 'wrong'} | "
+                        + " | ".join(map(str, cells)) + " |") in page
+    assert sum(r["commands"] for r in outcomes) == 510 and sum(r["cut"] for r in outcomes) == 6
+    assert not any(r["lost"] or r["timed_out"] or r["not_run"] for r in outcomes)
+
+    first = items["past_wrong"][:5] + items["past_right"][:5]
+    read = {(r["id"], r["arm"], r["run"]): r for r in rows("readings.jsonl")}
+    assert set(read) == {(r["id"], r["arm"], r["run"]) for r in outcomes if not r["correct"]
+                         or r["run"] == 1 and (r["arm"] == "H-" or r["id"] in first)}
+    count: dict = {}
+    for r in read.values():
+        kind = (r["arm"], r["correct"], r["reading"])
+        count[kind] = count.get(kind, 0) + 1
+    other = "another proposal or other text"
+    assert count == {("H-", False, "not shown"): 8, ("H-", False, other): 13,
+                     ("H-", True, "yes"): 1, ("H-", True, other): 5, ("H-", True, "not shown"): 8,
+                     ("H+", True, "yes"): 10}

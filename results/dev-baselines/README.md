@@ -94,12 +94,13 @@ What a reader should know about the order of events. An earlier attempt at close
 | 2026-12-24 | `long-context` | 42298ad | the first 100, both arms, three runs | 95.0% | |
 | 2026-12-24 | `grep-at-d` | 42298ad | the first 100, both arms, three runs | 92.0% | one date's run stopped at the network check, before any request, and was run again |
 | 2026-12-24 | `closed-book` | 42298ad | the first 100, both arms, three runs | 50.3% | |
+| 2026-12-29 | `grep-at-d` | dee8671 | 20 of the first 100, picked on past results, both arms, three runs | not comparable | [a check of the command log](command-log-check/README.md), not a score |
 
 ### Every change to an adapter since it answered
 
 | Date (UTC) | Entrant | Commit | What changed | H- accuracy before | H- accuracy after |
 |---|---|---|---|---:|---|
-| 2026-12-29 | `grep-at-d` | 60b0f68 | the agent logs each command and what its output showed | 92.0% | none: no model has been run since the change |
+| 2026-12-29 | `grep-at-d` | 60b0f68 | the agent logs each command and what its output showed | 92.0% | none: only [20 items picked on past results](command-log-check/README.md) have been run since the change |
 
 The change to grep at D is a [command log](../../systems/README.md#grep-at-d), added because the run above kept no transcript. It is meant to change no answer: with a stand-in for the API, the agent sends the same requests, runs the same commands and returns the same answers with the log and without it, and the prompts, the tool, the limits and the settings are as they were. That is a test of the code and not a score. The scores on this page are those of the adapter at 42298ad, and the log cannot say anything about that run.
 

@@ -308,6 +308,11 @@ def check_the_readme(n: dict) -> None:
         f"A message names the answer for {n['named_all']} headline items in all",
         f"{n['named_default']} of those are Draft items",
         f"for {n['named_all']} of the 300 headline items a kept message names the answer",
+        # the word match shows a word, not an answer: only the reading by hand found statements
+        f"{n['own'] + n['hand']} more are left out by it: for {n['own']} a message on the "
+        "proposal's own commits holds the status word, and for "
+        f"{n['hand']} a reading by hand found a message that states the decision in another "
+        "form",
     ):
         assert sentence in readme, sentence
 

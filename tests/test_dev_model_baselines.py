@@ -217,6 +217,20 @@ def test_what_else_the_page_says_is_the_results_and_the_rows():
     best = sum(n >= 2 for n in runs_right("long-context").values())
     assert best > sum(n >= 2 for n in runs_right("grep-at-d").values())
     room = 100 - best
+    # the room above grep at D is in the PEPs alone, and there it is enough to test on
+    pep, eth = (100 * found[("grep-at-d", "H-")][c] for c in ("pep", "eth"))
+    missed = [i for i, n in runs_right("grep-at-d").items() if n < 2]
+    assert eth == 100 and all("-PEP-" in i for i in missed)
+    p = scoring.mcnemar_exact(len(missed), 0)
+    assert p < 0.05
+    assert (f"it scores {eth:.1f}% on Ethereum, where a system can only equal it or fall below, "
+            f"and {pep:.1f}% on the PEPs, which leaves {100 - pep:.0f} points. On majority "
+            f"results it misses {len(missed)} of the 50 PEPs, and {len(missed)} items to none "
+            f"is p = {p:.4f} before any adjustment") in said
+    limitations = text(ROOT / "docs" / "limitations.md")
+    assert (f"it scores {pep:.1f}% on the 50 PEPs, which leaves {100 - pep:.0f} points, and "
+            f"{eth:.1f}% on the 50 Ethereum items") in limitations
+    assert f"Long context has {best} of the 100 right on majority results" in limitations
     assert (f"has {best} of the 100 right on majority results, so no system can test "
             f"significantly above it on these items: {room} items to none is p = "
             f"{scoring.mcnemar_exact(room, 0)} by the exact McNemar test") in said
@@ -261,6 +275,20 @@ def test_the_page_s_account_of_what_grep_at_d_gets_wrong_is_the_rows_and_the_gol
     assert len(never) == 6 and len(sometimes) == 4
     assert (f"It is wrong in one or two runs on four more (PEPs "
             f"{listed([number(i) for i in sometimes])}).") in said
+    # DEVIATIONS.md names the same items, and how many of their kind it gets right
+    deviations = text(ROOT / "DEVIATIONS.md")
+    turned = [i for i in right if "-PEP-" in i and gold[i]["gold"] == "Draft"
+              and gold[i]["meta"]["status_at_s"] == "Final"]
+    assert set(final) <= set(turned)
+    assert all(right[i] == 3 for i in turned if i not in final)
+    assert (f"both PEPs whose answer is Active (PEPs {listed([number(i) for i in active])}), and "
+            f"on {len(final)} of the {len(turned)} whose header read Draft on the date and reads "
+            f"Final at S (PEPs {listed([number(i) for i in final])}); it is right in every run "
+            f"on the other {len(turned) - len(final)}.") in deviations
+    assert {number(i): gold[i]["gold"] for i in sometimes} == {
+        n: "Draft" if str(n) == "286" else "Accepted" for n in map(number, sometimes)}
+    assert (f"in one or two of the three runs on PEPs {listed([number(i) for i in sometimes])}, "
+            "whose answers are Draft (286) and Accepted.") in deviations
     # its wrong answers against closed book's, item by item and run by run
     closed = {(r["id"], r["run"]): r["answer"] for r in rows("closed-book") if r["arm"] == "H-"}
     grep = {(r["id"], r["run"]): r["answer"] for r in rows("grep-at-d") if r["arm"] == "H-"}
@@ -326,6 +354,9 @@ def test_the_page_s_account_of_the_run_is_what_the_run_directories_recorded():
     assert ("An earlier attempt at closed book, on the first draw of the split at 06:58 UTC on "
             "the same day, stopped at its first requests with an authentication error and "
             "answered nothing") in said
+    assert ("| 2026-12-24 | `closed-book` | 42298ad | the first 100 of the split's first draw, "
+            "both arms, three runs | none | an attempt at 06:58 UTC that stopped with an "
+            "authentication error and answered nothing |") in said
     started = min(i["started_at"] for s in ("closed-book", "oracle", "long-context")
                   for i in recorded[s]["invocations"])
     assert whole["earlier_attempts"][0]["started_at"] < started
@@ -495,10 +526,16 @@ def test_the_table_by_the_three_groups_is_what_the_rows_and_a_rebuilt_stream_giv
     lowest = said.split("by corpus and answer, ", 1)[1].split("%", 1)[0]
     highest = max(float(weighted[("grep-at-d", c)].rstrip("%")) for c in (False, True))
     assert float(lowest) < 85 < highest
-    for sentence in ("and weighted to that mix it comes to", "grep at D comes to"):
-        assert (f"{sentence} between {float(lowest):.0f}% and {highest:.0f}%, depending on how "
-                "the items are grouped.") in text(ROOT / "README.md")
+    # to one decimal place, since rounding to a whole number would hide which side of 85% it is
+    span = f"between {float(lowest):.1f}% and {highest:.1f}%, on either side of the {GATE}% gate"
+    active = sum(gold[i] == "Active" for i in first_ids())
+    for sentence in ("weighted to that mix it comes to", "grep at D comes to"):
+        assert (f"{sentence} {span}, depending on how the items are grouped. That rests on small "
+                f"counts, {active} items whose answer is Active and {sizes[2]} that neither the "
+                "default answer nor a kept message names") in text(ROOT / "README.md")
     limitations = text(ROOT / "docs" / "limitations.md")
+    assert f"grep at D comes to {span}" in said
+    assert f"grep at D comes to {span}" in limitations
     assert (f"give grep at D {weighted[('grep-at-d', False)]} and long context "
             f"{weighted[('long-context', False)]} ({weighted[('grep-at-d', True)]} and "
             f"{weighted[('long-context', True)]} by corpus and group)") in limitations

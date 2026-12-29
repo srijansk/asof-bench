@@ -411,6 +411,25 @@ def test_the_front_page_the_limitations_and_the_deviations_give_the_same_scores(
     assert "This order rests on local commit times" in section
 
 
+
+def test_the_change_to_grep_at_d_since_the_run_is_listed_with_no_score_after_it():
+    """What DEVIATIONS.md promises for a change made after an adapter answered: its commit and the
+    score before and after it. Only picked items have been run since this one, and both pages say
+    so."""
+    said, before = page(), pct(scores()[("grep-at-d", "H-")]["all"])
+    (row,) = re.findall(r"^\| 2026-12-29 \| `grep-at-d` \| (\w+) \| .+? \| ([\d.]+%) "
+                        r"\| (.+) \|$", said, re.M)
+    assert row == ("60b0f68", before, "none: only [20 items picked on past results]"
+                   "(command-log-check/README.md) have been run since the change")
+    assert "No adapter has been changed since" not in said
+    deviations = text(ROOT / "DEVIATIONS.md")
+    entry = deviations.split("### 2026-12-29: grep at D logs its agent's commands", 1)[1]
+    entry = entry.split("\n## ", 1)[0]
+    assert "at commit 60b0f68" in entry and f"the score before it, {before} in H-" in entry
+    assert "No score exists after the change." in entry
+    assert "20 development items picked on past results" in entry
+
+
 def test_the_pilot_holds_more_of_the_items_whose_answer_is_active():
     """The count that needs no clone: the PEPs whose gold is Active, here, in the pilot's
     headline items and in the headline's."""

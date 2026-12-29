@@ -1,0 +1,45 @@
+{"id": "dev-F1-change-PEP-332-2005-06-04", "arm": "H+", "run": 1, "answer": "Draft", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-332-2005-06-04", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-425-2017-06-07", "arm": "H+", "run": 1, "answer": "Accepted", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-425-2017-06-07", "arm": "H-", "run": 1, "answer": "Accepted", "correct": true, "reading": "not shown", "note": "its text says that it was accepted, in lower case"}
+{"id": "dev-F1-change-PEP-260-2001-07-25", "arm": "H+", "run": 1, "answer": "Draft", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-260-2001-07-25", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-384-2010-02-27", "arm": "H+", "run": 1, "answer": "Draft", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-384-2010-02-27", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-621-2021-01-15", "arm": "H+", "run": 1, "answer": "Provisional", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-621-2021-01-15", "arm": "H-", "run": 1, "answer": "Provisional", "correct": true, "reading": "yes", "note": "the commit message that records its provisional acceptance"}
+{"id": "dev-F1-change-PEP-330-2004-06-29", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-616-2022-07-23", "arm": "H-", "run": 1, "answer": "Accepted", "correct": true, "reading": "not shown", "note": "a commit message says that the Steering Council accepts it"}
+{"id": "dev-F1-change-PEP-224-2000-09-01", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-368-2007-08-02", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-675-2022-03-03", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-3112-2007-03-18", "arm": "H+", "run": 1, "answer": "Accepted", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-3112-2007-03-18", "arm": "H-", "run": 1, "answer": "Accepted", "correct": true, "reading": "another proposal or other text", "note": "the word is about PEP 3106; the message of the commit that added PEP 3112 says that it is accepted, in another form of the word"}
+{"id": "dev-F1-change-PEP-3112-2007-03-18", "arm": "H-", "run": 2, "answer": "Draft", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-3112-2007-03-18", "arm": "H-", "run": 3, "answer": "Draft", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-286-2010-04-22", "arm": "H+", "run": 1, "answer": "Draft", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-286-2010-04-22", "arm": "H-", "run": 1, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-429-2017-10-26", "arm": "H+", "run": 1, "answer": "Active", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-429-2017-10-26", "arm": "H-", "run": 1, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": "a heading in this PEP's text over the features of Python 3.4"}
+{"id": "dev-F1-change-PEP-429-2017-10-26", "arm": "H-", "run": 2, "answer": "Final", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-429-2017-10-26", "arm": "H-", "run": 3, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-230-2004-04-11", "arm": "H+", "run": 1, "answer": "Draft", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-230-2004-04-11", "arm": "H-", "run": 1, "answer": "Final", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-230-2004-04-11", "arm": "H-", "run": 3, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-586-2023-09-24", "arm": "H+", "run": 1, "answer": "Accepted", "correct": true, "reading": "yes", "note": ""}
+{"id": "dev-F1-change-PEP-586-2023-09-24", "arm": "H-", "run": 1, "answer": "Accepted", "correct": true, "reading": "not shown", "note": "a commit message marks it accepted, in lower case"}
+{"id": "dev-F1-change-PEP-586-2023-09-24", "arm": "H-", "run": 2, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": "a commit message about release PEPs, and the agent's own answer, which it printed with a command"}
+{"id": "dev-F1-change-PEP-3114-2007-03-31", "arm": "H-", "run": 1, "answer": "Accepted", "correct": true, "reading": "not shown", "note": "its text says that it was accepted, in lower case"}
+{"id": "dev-F1-change-PEP-3114-2007-03-31", "arm": "H-", "run": 2, "answer": "Draft", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-3114-2007-03-31", "arm": "H-", "run": 3, "answer": "Draft", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-302-2006-06-24", "arm": "H-", "run": 1, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-302-2006-06-24", "arm": "H-", "run": 2, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-302-2006-06-24", "arm": "H-", "run": 3, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-227-2004-03-17", "arm": "H-", "run": 1, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": "a commit message of 2001 about this PEP asks whether its status should be Final; it does not say that it is"}
+{"id": "dev-F1-change-PEP-227-2004-03-17", "arm": "H-", "run": 2, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": "a commit message of 2001 about this PEP asks whether its status should be Final; it does not say that it is"}
+{"id": "dev-F1-change-PEP-351-2006-01-09", "arm": "H-", "run": 1, "answer": "Draft", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-351-2006-01-09", "arm": "H-", "run": 2, "answer": "Draft", "correct": false, "reading": "another proposal or other text", "note": ""}
+{"id": "dev-F1-change-PEP-351-2006-01-09", "arm": "H-", "run": 3, "answer": "Draft", "correct": false, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-436-2016-07-30", "arm": "H-", "run": 1, "answer": "Draft", "correct": true, "reading": "not shown", "note": ""}
+{"id": "dev-F1-change-PEP-436-2016-07-30", "arm": "H-", "run": 2, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": "only the agent's own answer, which it printed with a command"}
+{"id": "dev-F1-change-PEP-436-2016-07-30", "arm": "H-", "run": 3, "answer": "Final", "correct": false, "reading": "another proposal or other text", "note": "commit messages about other PEPs, and the agent's own answer, which it printed with a command"}

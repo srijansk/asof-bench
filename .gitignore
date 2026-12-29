@@ -11,6 +11,8 @@ build/
 /streams/
 # The annotators' sheets hold proposal text: they stay local (asofbench labelling-sheet).
 labelling-sheet*.md
+# What grep at D's commands printed, which is proposal text: it stays local (systems/grep-at-d/command_log.py).
+*.local.jsonl
 .DS_Store
 # A local choice of interpreter: requires-python (3.11 or later) and uv.lock say what the project needs.
 .python-version

@@ -1,5 +1,5 @@
 # Grep at D's agent (agent.py), in an image of its own: the reader image, with the agent, its
-# self-test and its command added and nothing else, so that the reader image, which the
+# command log, its self-test and its command added and nothing else, so that the reader image, which the
 # single-call entrants answer in, holds nothing of grep at D. Build the reader first, then this,
 # both with systems/ as the context:
 #
@@ -13,10 +13,10 @@
 FROM asofbench/reader
 
 USER root
-# Grep at D's own files: the agent, which the reader's runner answers through, and its
-# self-test. The modules they import from the shared package and the reader are the reader
+# Grep at D's own files: the agent, which the reader's runner answers through, its command log
+# and its self-test. The modules they import from the shared package and the reader are the reader
 # image's.
-COPY grep-at-d/agent.py grep-at-d/selftest.py /app/grep_at_d/
+COPY grep-at-d/agent.py grep-at-d/command_log.py grep-at-d/selftest.py /app/grep_at_d/
 RUN printf '#!/bin/sh\nexec python -m grep_at_d.agent "$@"\n' > /usr/local/bin/grep_at_d \
     && chmod 755 /usr/local/bin/grep_at_d
 USER 10001:10001

@@ -5,7 +5,10 @@ included, each request marks its last block for the prompt cache, the commands a
 cap's user turn is sent after the fortieth result and a further call is the request's own
 ``command_cap``, and the final reply's JSON is the answer; and the reader's runner answers through
 the agent and the real command server, and stops with exit status 2, writing no response, when
-the sandbox cannot be reached. Those tests need the anthropic package, so the root suite skips
+the sandbox cannot be reached; and with the command log, without it and with one that cannot be
+written, every request, command and answer is the same, and the log of a run that was stopped keeps
+what it had and goes on when the run is resumed (what a line holds is test_command_log.py's). Those
+tests need the anthropic package, so the root suite skips
 them; CI runs them with the reader's SDK step:
 
     uv run --frozen --extra dev --with anthropic==0.78.0 --with httpx==0.28.1 \\
@@ -39,6 +42,7 @@ from asofbench_systems import run as plumbing
 from reader import answer_requests
 
 agent = grep_modules.agent()
+command_log = grep_modules.command_log()
 server = grep_modules.command_server()
 
 SYSTEMS = Path(__file__).resolve().parents[1]
@@ -167,7 +171,7 @@ def key_file(tmp_path) -> str:
 
 
 def ask(key_file: str, script: Script, sandbox, question: str = QUESTION,
-        context: str | None = None) -> dict:
+        context: str | None = None, log=None) -> dict:
     """The agent's answer to ``question``, with a client whose requests go to ``script``."""
     import httpx
 
@@ -176,7 +180,7 @@ def ask(key_file: str, script: Script, sandbox, question: str = QUESTION,
     async def go():
         try:
             return await agent.answer_with_commands(client, MODEL, question, context,
-                                                    sandbox=sandbox)
+                                                    sandbox=sandbox, log=log)
         finally:
             await client.close()
 
@@ -666,7 +670,8 @@ def layout(tmp_path, count: int) -> list[dict]:
     return requests
 
 
-def run_through_the_runner(tmp_path, key_file, handler, sandbox, *, resume=False) -> int:
+def run_through_the_runner(tmp_path, key_file, handler, sandbox, *, resume=False,
+                           log=None) -> int:
     import httpx
 
     def open_client(log, key):
@@ -676,7 +681,8 @@ def run_through_the_runner(tmp_path, key_file, handler, sandbox, *, resume=False
     return asyncio.run(answer_requests.run(
         tmp_path / "input" / "requests.jsonl", tmp_path / "output" / "responses.jsonl", MODEL,
         resume=resume, images=IMAGES, open_client=open_client,
-        ask=functools.partial(agent.answer_with_commands, sandbox=sandbox), preflight=None,
+        ask=functools.partial(agent.answer_with_commands, sandbox=sandbox, log=log),
+        preflight=None if log is None else lambda out_dir: log.open(out_dir) or 0,
         key_file=key_file, progress=lambda line: None))
 
 
@@ -735,6 +741,149 @@ def test_a_sandbox_that_cannot_be_reached_stops_the_run_with_exit_status_2(envir
     assert invocation["exit"] == 2
     assert invocation["stop"]["error"] == "builtins ConnectionError"
     assert invocation["stop"]["key"] in {r["key"] for r in requests}
+
+
+# --- the command log, which changes nothing that the loop does ---------------------------------
+
+
+@needs_sdk
+def test_the_requests_the_commands_and_the_answers_are_the_same_with_the_log_and_without(
+        environment, key_file, tmp_path, monkeypatch, capsys):
+    """Every way an answer can go, with no log, with one, and with one whose every write fails."""
+    cut = {"exit_code": 0, "stdout": "Status: Final\n" * 1400 + "[cut: 9 characters omitted]\n",
+           "stderr": "warned\n", "truncated": True, "timed_out": False}
+    killed = {"exit_code": -9, "stdout": "", "stderr": "", "truncated": False, "timed_out": True}
+    odd = message([SUMMARISED, call(3, {}), call(4, "ls", name="bash"), call(5, "yes")],
+                  "tool_use")
+    ways = {
+        "answered": lambda: Script(calling("cat git-log.txt", "ls"), odd, final("Final")),
+        "from memory": lambda: Script(final("Final")),
+        "cap": lambda: Script(*(calling(f"echo {n}", start=n) for n in range(1, 40)),
+                              calling("echo 40", "echo 41", start=40),
+                              calling("echo 42", start=42)),
+        "refusal": lambda: Script(calling("ls"), message([], "refusal")),
+        "unparseable": lambda: Script(calling("ls"), message([text("Final")])),
+        "api_error": lambda: Script(calling("ls"), (400, error_body("invalid_request_error"))),
+    }
+
+    def went(way: str, log) -> dict:
+        script, sandbox = ways[way](), Sandbox({"cat git-log.txt": cut, "yes": killed})
+        result = ask(key_file, script, sandbox, log=log)
+        assert result.pop("wall_s") >= 0
+        return {"result": result, "commands": sandbox.commands,
+                "bodies": [request.content for request in script.requests],
+                "urls": [str(request.url) for request in script.requests],
+                "headers": [sorted(request.headers.items()) for request in script.requests]}
+
+    working, broken = command_log.CommandLog(key_file), command_log.CommandLog(key_file)
+    working.open(tmp_path)
+    broken.directory = tmp_path / "missing"
+    for way in ways:
+        without = went(way, None)
+        assert without["bodies"], way
+        assert went(way, working) == without, way
+        assert went(way, broken) == without, way
+    written = [json.loads(line) for line in
+               (tmp_path / command_log.COMMANDS).read_text().splitlines()]
+    ends = [line for line in written if line["kind"] == "answer"]
+    assert [(line["error"], line["calls"], line["ran"], line["lost"], line["answer_in_output"])
+            for line in ends] == [
+        (None, 5, 3, 0, [1]), (None, 0, 0, 0, []), ("command_cap", 41, 40, 0, None),
+        ("refusal", 1, 1, 0, None), ("unparseable", 1, 1, 0, None), ("api_error", 1, 1, 0, None)]
+    assert [line["outcome"] for line in written[:5]] == ["ran", "ran", "not_run", "not_run",
+                                                         "ran"]
+    assert [line["turn"] for line in written[:5]] == [1, 1, 2, 2, 2]
+    assert [line["n"] for line in written if line["kind"] == "command"
+            and line["outcome"] == "past_cap"] == [41]
+    # The broken log said so, once, and nowhere but on stderr.
+    assert capsys.readouterr().err.count("the command log lost a line") == 1
+
+
+@needs_sdk
+def test_a_run_s_files_are_the_same_with_the_log_and_two_more(environment, key_file, tmp_path):
+    found = {}
+    first = tmp_path / "without"
+    first.mkdir()
+    layout(first, 5)
+    for name, log in (("without", None), ("with", command_log.CommandLog(key_file))):
+        run_dir = tmp_path / name
+        if not run_dir.exists():
+            shutil.copytree(first / "input", run_dir / "input")
+            (run_dir / "output").mkdir()
+        assert run_through_the_runner(run_dir, key_file, by_turn, Sandbox(),
+                                      log=log) == plumbing.EXIT_DONE
+        lines = {kind: [json.loads(line) for line in
+                        (run_dir / "output" / f"{kind}.jsonl").read_text("utf-8").splitlines()]
+                 for kind in ("responses", "usage")}
+        for line in lines["responses"]:
+            del line["wall_s"]
+        for line in lines["usage"]:
+            del line["ts"]
+        found[name] = {kind: sorted(map(json.dumps, rows)) for kind, rows in lines.items()}
+        found[f"{name} files"] = {path.name for path in (run_dir / "output").iterdir()}
+    assert found["with"] == found["without"]
+    assert found["with files"] - found["without files"] == {command_log.COMMANDS,
+                                                            command_log.OUTPUTS}
+
+
+@needs_sdk
+def test_a_stopped_run_keeps_its_log_and_a_resume_s_last_answer_line_is_the_response_s(
+        environment, key_file, tmp_path):
+    (request,) = layout(tmp_path, 1)
+    request["question"] = QUESTION
+    (tmp_path / "input" / "requests.jsonl").write_text(json.dumps(request) + "\n", "utf-8")
+    out = tmp_path / "output"
+
+    def logged() -> list[dict]:
+        return [json.loads(line) for line in
+                (out / command_log.COMMANDS).read_text().splitlines()]
+
+    class Lost(Sandbox):
+        """A sandbox that is lost at the second command."""
+
+        async def run(self, command: str) -> dict:
+            if self.commands:
+                # What came before is in the file already, not held back for the answer's end.
+                assert [line["command"] for line in logged()] == ["grep Final git-log.txt"]
+                raise agent.SandboxUnavailable("lost")
+            return await super().run(command)
+
+    shown = {"exit_code": 0, "stdout": "Final\n", "stderr": "", "truncated": False,
+             "timed_out": False}
+    script = Script(calling("grep Final git-log.txt", "ls"))
+    assert run_through_the_runner(
+        tmp_path, key_file, script, Lost({"grep Final git-log.txt": shown}),
+        log=command_log.CommandLog(key_file)) == plumbing.EXIT_STOPPED
+    assert [(line["kind"], line["invocation"], line["n"], line["outcome"], line["error"])
+            for line in logged()] == [("command", 1, 1, "ran", None),
+                                      ("command", 1, 2, "stopped", "SandboxUnavailable")]
+    # A crash can leave half a line, which the resume drops.
+    with open(out / command_log.COMMANDS, "a", encoding="ascii") as handle:
+        handle.write('{"kind": "comm')
+    # The resume answers from memory: the first invocation's command, which showed the status,
+    # is no part of this answer.
+    assert run_through_the_runner(tmp_path, key_file, Script(final("Final")), Sandbox(),
+                                  resume=True,
+                                  log=command_log.CommandLog(key_file)) == plumbing.EXIT_DONE
+    *earlier, last = logged()
+    assert len(earlier) == 2
+    assert (last["kind"], last["key"], last["invocation"], last["ran"],
+            last["answer_in_output"]) == ("answer", request["key"], 2, 0, [])
+
+
+@needs_sdk
+def test_a_cancelled_command_is_logged_and_the_cancellation_goes_on(environment, key_file,
+                                                                    tmp_path):
+    class Cancelled(Sandbox):
+        async def run(self, command: str) -> dict:
+            raise asyncio.CancelledError
+
+    log = command_log.CommandLog(key_file)
+    log.open(tmp_path)
+    with pytest.raises(asyncio.CancelledError):
+        ask(key_file, Script(calling("ls")), Cancelled(), log=log)
+    (line,) = map(json.loads, (tmp_path / command_log.COMMANDS).read_text().splitlines())
+    assert (line["outcome"], line["error"]) == ("stopped", "CancelledError")
 
 
 @needs_sdk

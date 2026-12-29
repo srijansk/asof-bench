@@ -2,10 +2,11 @@
 answers a question by reading its arm's tree as of the end of the question's date and the log
 beside it (the files at D and the log, without diffs or earlier versions) with read-only shell
 commands, which run in a sandbox that has no route out. It runs in an image of its own,
-asofbench/grep-at-d, built FROM the reader image with this module and its self-test added
-(grep-at-d/Dockerfile), through the reader's runner (reader/answer_requests.py), as the answering
-function that the runner calls for each request, so that the runner's concurrency, its resume by
-key, its usage log and its stops hold for it as for the single-call entrants:
+asofbench/grep-at-d, built FROM the reader image with this module, its command log and its
+self-test added (grep-at-d/Dockerfile), through the reader's runner (reader/answer_requests.py),
+as the answering function that the runner calls for each request, so that the runner's
+concurrency, its resume by key, its usage log and its stops hold for it as for the single-call
+entrants:
 
     grep_at_d --requests /input/requests.jsonl --out /output/responses.jsonl \\
         --model claude-haiku-5-5|claude-sonnet-5-5 [--resume] [--api-errors-before N]
@@ -59,6 +60,12 @@ anything but a command's result is a failure of the environment (``SandboxUnavai
 ``ConnectionError``, which the runner's stop rule names): the run stops with exit status 2 and the
 request has no response, so that a resumed run answers it again; it never becomes a null answer.
 
+**The command log** (``grep_at_d.command_log``). ``main`` gives the answering function a log, which
+the network check's step opens in the run's output directory: each command, what it showed and how
+each answer ended, written as they happen. It is given a command after its result is back and the
+text that the model gets is made, so the requests, the commands, the results and the answers are
+the same with a log and without one, and a failure of its own changes none of them.
+
 The network check waits for the sandbox as for the proxy and checks it as the environment's one
 service (``netcheck_preflight``), and each run records the IDs of four images (``IMAGE_NAMES``):
 grep at D's own, the reader's that it is built from, the proxy's and the sandbox's.
@@ -82,6 +89,7 @@ from pathlib import Path
 
 from asofbench_systems import answer
 from asofbench_systems.run import INFRASTRUCTURE, infrastructure_error
+from grep_at_d.command_log import AnswerRecord, CommandLog
 from reader import answer_requests
 
 # What the model is sent besides the question and the commands' results (section 11's grep at D):
@@ -202,20 +210,29 @@ def tool_result(use_id: str, content: str, *, error: bool = False) -> dict:
 
 
 async def answer_with_commands(client, model: str, question: str, context: str | None, *,
-                               sandbox) -> dict:
+                               sandbox, log: CommandLog | None = None) -> dict:
     """One request's answer (the module's description), through ``client`` (as the runner opens
-    it) and ``sandbox`` (a ``Sandbox``); what it returns is ``answer_once``'s fields, and it raises
-    what ``answer_once`` raises and ``SandboxUnavailable``. ValueError for a request with a
+    it) and ``sandbox`` (a ``Sandbox``), recorded in ``log`` when there is one; what it returns
+    is ``answer_once``'s fields, and it raises what ``answer_once`` raises and
+    ``SandboxUnavailable``. ValueError for a request with a
     context, which is another entrant's; ``main``'s runner refuses a requests file that holds one
     before it answers anything, so this guards only a call made otherwise."""
-    import anthropic
-
     if context is not None:
         raise ValueError("a grep at D request holds no context: this requests file is another "
                          "entrant's")
+    record = AnswerRecord(log, question)
+    result = await answer_loop(client, model, question, sandbox, record)
+    record.ended(result["answer"], result["error"])
+    return result
+
+
+async def answer_loop(client, model: str, question: str, sandbox, record: AnswerRecord) -> dict:
+    """The loop of ``answer_with_commands``, which gives ``record`` each tool call."""
+    import anthropic
+
     begun = time.monotonic()
     transcript = [first_turn(question)]
-    tokens_in = tokens_out = thinking = calls = ran = 0
+    tokens_in = tokens_out = thinking = calls = ran = turn = 0
     capped = False
     while True:
         try:
@@ -238,17 +255,27 @@ async def answer_with_commands(client, model: str, question: str, context: str |
         if capped:
             return answer.result(None, tokens_in, tokens_out, begun, "command_cap", thinking, ran)
         transcript.append({"role": "assistant", "content": response.content})
+        turn += 1
         results = []
         for use in uses:
             calls += 1
             command = command_of(use)
             if calls > MAX_TOOL_CALLS:
                 results.append(tool_result(use.id, CAP_TURN, error=True))
+                record.without_result(turn, "past_cap", command)
             elif command is None:
                 results.append(tool_result(use.id, NOT_RUN, error=True))
+                record.without_result(turn, "not_run", None)
             else:
-                results.append(tool_result(use.id, render(await sandbox.run(command))))
+                try:
+                    result = await sandbox.run(command)
+                except BaseException as error:
+                    record.without_result(turn, "stopped", command, error)
+                    raise
+                sent = render(result)
+                results.append(tool_result(use.id, sent))
                 ran += 1
+                record.ran(turn, command, result, sent)
         if calls >= MAX_TOOL_CALLS:
             results.append({"type": "text", "text": CAP_TURN})
             capped = True
@@ -343,10 +370,18 @@ def self_test() -> int:
 def main(argv: list[str] | None = None) -> int:
     """``grep_at_d``: the reader's runner, with grep at D's answering function, images, network
     check and self-test, and its requests without a context: a requests file whose lines hold one
-    is another entrant's, and the runner refuses it before anything is answered."""
-    ask = functools.partial(answer_with_commands, sandbox=Sandbox())
+    is another entrant's, and the runner refuses it before anything is answered. The command log
+    is opened in the run's output directory just before the network check, when the invocation
+    holds the directory's lock and has answered nothing."""
+    log = CommandLog()
+    ask = functools.partial(answer_with_commands, sandbox=Sandbox(), log=log)
+
+    def preflight(out_dir: Path) -> int:
+        log.open(out_dir)
+        return netcheck_preflight(out_dir)
+
     return answer_requests.main(argv, prog="grep_at_d", ask=ask, image_names=IMAGE_NAMES,
-                                preflight=netcheck_preflight, self_test=self_test,
+                                preflight=preflight, self_test=self_test,
                                 takes_context=False)
 
 

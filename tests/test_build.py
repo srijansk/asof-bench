@@ -924,6 +924,15 @@ def test_the_licences_are_the_mit_licence_and_the_cc0_legal_code():
     assert "every file published beside the results report" in licences
     assert "the label files included, other than the code and documents above" in licences
     assert "covers those files and no other file of this repository" in licences
+    # the development split and its results are dedicated on the same terms, their pages aside
+    assert ("So, on the same terms, are the development split, the files in "
+            "[data/dev-v0.1](../data/dev-v0.1/README.md)") in licences
+    assert "other than the README.md page of each, which is a document" in licences
+    for page in ("data/dev-v0.1/README.md", "results/dev-baselines/README.md"):
+        stated = (ROOT / page).read_text(encoding="utf-8").split("\n## Licence\n", 1)[1]
+        assert "released under CC0 1.0 ([LICENSE-DATA](../../LICENSE-DATA))" in stated, page
+    assert "the development split in data/dev-v0.1 and its results in results/dev-baselines" in (
+        ROOT / "README.md").read_text(encoding="utf-8")
     assert "TODO(author): confirm the data licence" not in readme
     guidelines = (ROOT / "labelling" / "GUIDELINES.md").read_text(encoding="utf-8")
     assert ("Annotators label on the understanding that the label files, notes included, are "

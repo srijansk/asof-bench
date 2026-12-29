@@ -8,7 +8,8 @@ name = "asofbench"
 version = "0.1.0"
 description = "What did a project decide, as of a given date? A pre-registered benchmark for the memory and retrieval systems that give language-model agents their context."
 readme = "README.md"
-# The code and documents are MIT; data/v0.1, which the source distribution ships, is CC0 1.0.
+# The code and documents are MIT; data/v0.1, data/dev-v0.1 and the results,
+# which the source distribution ships, are CC0 1.0.
 license = "MIT AND CC0-1.0"
 license-files = ["LICENSE", "LICENSE-DATA"]
 requires-python = ">=3.11"

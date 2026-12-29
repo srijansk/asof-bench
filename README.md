@@ -143,7 +143,7 @@ The frozen registration is [PREREGISTRATION.md](PREREGISTRATION.md), [labelling/
 ## Known limitations
 
 - Dates are recorded time, when a change entered the repository's first-parent chain, not when it was decided. In python/peps, 14 pull merges from 2016 to 2018 date the changes they bring in at the merge; no answer depends on them.
-- H- keeps commit messages, and for 90 of the 300 headline items a kept message names the answer by the item's date; results report them apart. The rule that counts them needs the message to mention the proposal by number, and a message on the proposal's own commits states the answer for 22 more ([above](#what-a-default-answer-and-the-kept-messages-give)).
+- H- keeps commit messages, and for 90 of the 300 headline items a kept message names the answer by the item's date; results report them apart. The rule that counts them needs the message to mention the proposal by number, and 22 more are left out by it: for 14 a message on the proposal's own commits holds the status word, and for 8 a reading by hand found a message that states the decision in another form ([above](#what-a-default-answer-and-the-kept-messages-give)).
 - H- keeps, with an empty diff and its message, the episode of each commit that changed only withheld header lines. One recorded after the item's date marks 198 of the 300 headline items: a system reading the stream can see it, and grep at D cannot. The headline's first reading leaves those items out, which leaves 79 PEP and 23 Ethereum items, so on Ethereum it can show only a large difference: at least 6 more of the 23 right for one side than for the other.
 
 [docs/limitations.md](docs/limitations.md) gives each in full.
